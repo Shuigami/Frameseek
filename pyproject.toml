@@ -11,6 +11,37 @@ frameseek = "frameseek.cli:main"
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.8", "pre-commit>=4"]
+# lourd, PC de dev uniquement (GPU) : uv sync --group indexer
+indexer = [
+    "torch>=2.14",
+    "transformers>=4.50",
+    "sentencepiece",
+    "protobuf",
+    "scenedetect[opencv]>=0.6",
+    "faster-whisper>=1.1",
+    # shortcut: faster-whisper 1.2.1 passe metadata_errors= à av.open, retiré dans av 18 ; lever quand faster-whisper est corrigé
+    "av<18",
+    # ctranslate2 (faster-whisper) est compilé pour CUDA 12, torch cu130 n'embarque que CUDA 13
+    "nvidia-cublas-cu12",
+    "nvidia-cudnn-cu12>=9,<10",
+    "numpy",
+    "pillow",
+    "matplotlib",
+    "jupyter",
+    "ipykernel",
+]
+
+[tool.uv]
+# le PC d'indexation est sous Windows : forcer des versions qui ont des wheels win_amd64
+required-environments = ["sys_platform == 'win32' and platform_machine == 'AMD64'"]
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu130" }
 
 [build-system]
 requires = ["hatchling"]
