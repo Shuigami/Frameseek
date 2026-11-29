@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import os
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from itertools import islice
 from pathlib import Path
@@ -157,6 +158,7 @@ class Searcher:
             self.bge = encoders.BgeM3(device)
         self.qdrant = store.client()
         self._clip = None
+        self._pool = ThreadPoolExecutor(1)  # branche image en parallèle de la branche dialogue
 
     def _image_hits(self, q: str, film: str | None, cfg: Config) -> list[tuple[str, int]]:
         from qdrant_client import models as qm
@@ -240,8 +242,9 @@ class Searcher:
         self, q: str, limit: int = 12, film: str | None = None, cfg: Config = DEFAULT
     ) -> dict:
         t0 = time.perf_counter()
-        image = self._image_hits(q, film, cfg) if cfg.image else []
+        image = self._pool.submit(self._image_hits, q, film, cfg) if cfg.image else None
         dialogue = self._dialogue_hits(q, film, cfg) if cfg.dialogue else []
+        image = image.result() if image else []
         scenes = group_scenes(fuse(image, dialogue, self.shots), self.shots, limit)
         for sc in scenes:
             meta = self.films[sc["film_id"]]

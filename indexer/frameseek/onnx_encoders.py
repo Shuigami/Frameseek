@@ -20,8 +20,9 @@ def _session(path: Path):
     import onnxruntime as ort
 
     opts = ort.SessionOptions()
-    # 2 vCPU sur le VPS, partagés avec d'autres services
-    opts.intra_op_num_threads = int(os.environ.get("FRAMESEEK_THREADS", "2"))
+    # un cœur par modèle : Searcher encode l'image et le dialogue en parallèle, ce qui sur les
+    # 2 vCPU du VPS est plus rapide que 2 cœurs chacun à tour de rôle (284 ms contre 484 ms)
+    opts.intra_op_num_threads = int(os.environ.get("FRAMESEEK_THREADS", "1"))
     # le prépacking recopie les poids sous une autre forme : +170 à +220 Mo par modèle, pour un
     # gain de vitesse négligeable sur des requêtes de quelques tokens
     opts.add_session_config_entry("session.disable_prepacking", "1")
