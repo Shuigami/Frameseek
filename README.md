@@ -7,7 +7,7 @@ Frameseek renvoie le plan exact avec son timecode, sa miniature et une lecture d
 Il cherche à la fois dans l'image (embeddings vision-langage SigLIP 2) et dans les
 dialogues (transcription Whisper + BGE-M3), puis fusionne les deux (Reciprocal Rank Fusion).
 
-> Statut : phase 5, mise en ligne sur `frameseek.shuii.net`.
+> Démo en ligne : https://frameseek.shuii.net
 
 ## Structure
 
@@ -98,8 +98,9 @@ scènes est dans le bon film et chevauche le moment attendu. Résultats détaill
 | **Hybride RRF (par défaut)** | **68 %** | **92 %** | **94 %** | **0,787** | **44 ms** |
 | Hybride sans seuil sur les dialogues | 26 % | 88 % | 97 % | 0,487 | 46 ms |
 
-Latence mesurée sur une RTX 4060 (encodage de la requête compris) ; la mesure sur le VPS
-sans GPU viendra avec le déploiement.
+Latence mesurée sur une RTX 4060 (encodage de la requête compris). En production, sur un VPS
+à 2 vCPU sans GPU avec les encodeurs ONNX int8, l'hybride garde la même qualité (recall@5 92 %,
+MRR 0,80) et répond en **296 ms** en médiane (p95 347 ms).
 
 Ce que ça montre :
 - **La fusion est l'essentiel du gain** : l'image trouve les requêtes visuelles (98 % au top 5),
