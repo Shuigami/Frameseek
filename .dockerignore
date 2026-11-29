@@ -5,6 +5,7 @@
 !indexer/frameseek
 !api/main.py
 !eval/results/summary.json
+!eval/results/vps.json
 !web
 web/node_modules
 web/build

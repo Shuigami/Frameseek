@@ -7,7 +7,60 @@ Frameseek renvoie le plan exact avec son timecode, sa miniature et une lecture d
 Il cherche à la fois dans l'image (embeddings vision-langage SigLIP 2) et dans les
 dialogues (transcription Whisper + BGE-M3), puis fusionne les deux (Reciprocal Rank Fusion).
 
-> Démo en ligne : https://frameseek.shuii.net
+**Démo en ligne : https://frameseek.shuii.net**
+
+![Recherche « un dragon dans la neige », lecture au bon timecode, puis une recherche dans les dialogues](docs/demo.gif)
+
+| Sur 106 requêtes annotées | Recall@1 | Recall@5 | MRR | Latence p50 |
+|---|---|---|---|---|
+| Image seule (SigLIP 2) | 39 % | 58 % | 0,468 | |
+| Dialogue seul (BGE-M3 dense + sparse) | 42 % | 44 % | 0,429 | |
+| **Hybride (servi par le site)** | **68 %** | **92 %** | **0,787** | **296 ms** sur un VPS sans GPU |
+
+Détail, variantes et limites dans [Évaluation](#évaluation) et sur la
+[page Benchmarks](https://frameseek.shuii.net/benchmarks/).
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph PC["PC de dev, GPU (hors ligne)"]
+        F[Film] --> S[PySceneDetect<br>plans + images clés]
+        F --> W[faster-whisper<br>répliques horodatées]
+        S --> SI[SigLIP 2<br>vecteurs image]
+        W --> B[BGE-M3<br>dense + sparse]
+    end
+    subgraph VPS["VPS, 2 vCPU sans GPU"]
+        Q[Qdrant<br>shots + dialogue]
+        A[FastAPI<br>encodeurs ONNX int8]
+        UI[SvelteKit]
+    end
+    SI -- frameseek publish --> Q
+    B -- frameseek publish --> Q
+    UI -- requête --> A
+    A -- 2 recherches --> Q
+    A -- fusion RRF en scènes --> UI
+```
+
+Le travail lourd (vision, transcription) se fait une fois par film sur le PC de dev. Le serveur
+n'encode que la requête, deux fois : SigLIP 2 pour chercher dans les images clés, BGE-M3 dans les
+répliques. Les deux classements sont fusionnés au niveau du plan, puis les plans voisins sont
+regroupés en scènes.
+
+## Choix techniques
+
+- **SigLIP 2 plutôt que CLIP** : mesuré, pas supposé. 58 % contre 34 % au top 5, et 59 % contre
+  19 % sur les requêtes en français, que CLIP n'a jamais vues.
+- **BGE-M3 dense + sparse** pour les dialogues : un seul modèle multilingue qui donne à la fois
+  le sens (dense) et les mots exacts (sparse). Le sparse fait passer les requêtes mixtes de 32 %
+  à 59 % : noms propres et mots rares comptent.
+- **Reciprocal Rank Fusion** plutôt qu'une somme de scores : les scores d'image et de dialogue
+  n'ont pas la même échelle, les rangs si. Un seuil sur les dialogues est indispensable, sinon des
+  répliques hors sujet passent devant le bon plan (recall@1 de 68 % à 26 %).
+- **Indexer hors ligne, servir sur CPU** : Whisper et SigLIP sur les images demandent un GPU, mais
+  une seule fois par film. En production, les deux encodeurs de requête tournent en ONNX int8,
+  poids mappés depuis le disque : ~450 Mo de RAM pour la même qualité, sur un VPS de 4 Go partagé
+  avec d'autres projets.
 
 ## Structure
 

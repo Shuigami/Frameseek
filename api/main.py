@@ -3,6 +3,7 @@
 Lancer : uv run uvicorn main:app --app-dir api
 """
 
+import json
 import re
 import time
 from collections import defaultdict, deque
@@ -19,6 +20,7 @@ from frameseek.pipeline import DATA
 INDEX = DATA / "index"
 WEB = Path(__file__).parents[1] / "web" / "build"
 METRICS = Path(__file__).parents[1] / "eval" / "results" / "summary.json"
+METRICS_VPS = METRICS.with_name("vps.json")  # même évaluation, mesurée en production
 FILM_ID = re.compile(r"^[0-9a-f]{16}$")
 THUMB = re.compile(r"^\d{4}_\d\.jpg$")
 SEARCH_PER_MINUTE = 30  # par IP : large pour un humain, coupe les scripts sur un VPS à 2 vCPU
@@ -92,7 +94,10 @@ def films():
 def metrics():
     if not METRICS.is_file():
         raise HTTPException(404, "aucune évaluation : lancer `frameseek eval`")
-    return FileResponse(METRICS, media_type="application/json")
+    data = json.loads(METRICS.read_text(encoding="utf-8"))
+    if METRICS_VPS.is_file():
+        data["production"] = json.loads(METRICS_VPS.read_text(encoding="utf-8"))
+    return data
 
 
 @app.get("/thumbs/{fid}/{name}")

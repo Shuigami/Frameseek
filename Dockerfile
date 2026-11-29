@@ -17,7 +17,7 @@ RUN uv sync --frozen --no-dev --no-install-project
 COPY indexer/frameseek indexer/frameseek
 RUN uv sync --frozen --no-dev
 COPY api api
-COPY eval/results/summary.json eval/results/summary.json
+COPY eval/results/summary.json eval/results/vps.json eval/results/
 COPY --from=web /web/build web/build
 
 ENV PATH=/app/.venv/bin:$PATH \

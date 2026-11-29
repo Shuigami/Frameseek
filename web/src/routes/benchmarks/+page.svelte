@@ -32,6 +32,10 @@
 	const rows = $derived(
 		data ? ORDER.filter((k) => data!.configs[k]).map((k) => ({ key: k, ...data!.configs[k] })) : []
 	);
+	const prod = $derived(data?.production);
+	const prodRows = $derived(
+		prod ? ORDER.filter((k) => prod.configs[k]).map((k) => ({ key: k, ...prod.configs[k] })) : []
+	);
 	const pc = (x: number) => `${Math.round(x * 100)} %`;
 	const ms = (x?: number) => (x === undefined ? '—' : `${Math.round(x)} ms`);
 	const best = (metric: 'recall@1' | 'recall@5' | 'recall@10' | 'mrr') =>
@@ -100,6 +104,47 @@
 			site. La latence inclut l’encodage de la requête et la recherche ; CLIP est cherché en mémoire,
 			sa latence ne se compare pas aux autres.
 		</p>
+
+		{#if prod}
+			<h2 class="mt-16 text-2xl font-bold [font-stretch:75%]">En production</h2>
+			<p class="mt-3 max-w-[62ch] text-muted">
+				Les mêmes {prod.queries} requêtes, rejouées sur le serveur qui héberge ce site : {prod.hardware},
+				le {new Date(prod.date).toLocaleDateString('fr-FR')}. La qualité ne bouge pas ; la latence
+				est celle que vous obtenez en cherchant ici.
+			</p>
+			<div class="mt-4 overflow-x-auto">
+				<table class="w-full min-w-[640px] border-collapse text-left">
+					<caption class="sr-only">Résultats mesurés sur le serveur de production</caption>
+					<thead class="text-sm text-muted">
+						<tr class="border-b border-ink">
+							<th scope="col" class="py-2 pr-4 font-medium">Variante</th>
+							<th scope="col" class="px-3 py-2 text-right font-medium">Recall@5</th>
+							<th scope="col" class="px-3 py-2 text-right font-medium">MRR</th>
+							<th scope="col" class="px-3 py-2 text-right font-medium">Latence p50</th>
+							<th scope="col" class="px-3 py-2 text-right font-medium">p95</th>
+							<th scope="col" class="py-2 pl-3 text-right font-medium">p50 sur GPU</th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each prodRows as r (r.key)}
+							{@const m = r.metrics}
+							<tr class="border-b border-rule" class:bg-sheet={r.key === DEFAULT}>
+								<th scope="row" class="py-3 pr-4 font-normal" class:font-semibold={r.key === DEFAULT}>
+									{r.label}
+								</th>
+								<td class="px-3 py-3 text-right">{pc(m['recall@5'])}</td>
+								<td class="px-3 py-3 text-right">{m.mrr.toFixed(3)}</td>
+								<td class="px-3 py-3 text-right">{ms(m.latency_p50_ms)}</td>
+								<td class="px-3 py-3 text-right">{ms(m.latency_p95_ms)}</td>
+								<td class="py-3 pl-3 text-right text-muted"
+									>{ms(data.configs[r.key]?.metrics.latency_p50_ms)}</td
+								>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		{/if}
 
 		<h2 class="mt-16 text-2xl font-bold [font-stretch:75%]">Recall@5 par type de requête</h2>
 		<div class="mt-4 overflow-x-auto">

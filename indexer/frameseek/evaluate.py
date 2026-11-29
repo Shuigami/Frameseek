@@ -7,6 +7,7 @@ chevauche un des intervalles attendus. Métriques : recall@1/5/10, MRR, latence 
 from __future__ import annotations
 
 import json
+import os
 import platform
 import time
 from datetime import date
@@ -92,6 +93,8 @@ def run(searcher, queries: list[dict], cfg: Config) -> dict:
 
 def hardware() -> str:
     """« GPU NVIDIA GeForce RTX 4060 » ou « CPU x86_64 » : ce qui fait la latence."""
+    if os.environ.get("FRAMESEEK_MODELS"):  # encodeurs ONNX, sans torch (image de production)
+        return f"CPU {platform.machine()} {os.cpu_count()} cœurs, encodeurs ONNX int8"
     import torch
 
     if torch.cuda.is_available():

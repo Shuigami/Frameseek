@@ -46,6 +46,8 @@ export type Benchmarks = {
 			by_lang: Record<string, Metrics>;
 		}
 	>;
+	// la même évaluation rejouée sur le VPS, absente en local
+	production?: Omit<Benchmarks, 'production'>;
 };
 
 async function get<T>(url: string, signal?: AbortSignal): Promise<T> {

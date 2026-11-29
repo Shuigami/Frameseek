@@ -69,3 +69,12 @@ def test_search_rate_limited_per_ip(client):
         assert client.get("/api/search", params={"q": f"q{i}"}).status_code == 200
     r = client.get("/api/search", params={"q": "encore"})
     assert r.status_code == 429 and r.headers["retry-after"] == "60"
+
+
+def test_metrics_adds_production_run(client, tmp_path, monkeypatch):
+    (tmp_path / "summary.json").write_text('{"hardware": "GPU"}', encoding="utf-8")
+    monkeypatch.setattr(main, "METRICS", tmp_path / "summary.json")
+    monkeypatch.setattr(main, "METRICS_VPS", tmp_path / "vps.json")
+    assert client.get("/api/metrics").json() == {"hardware": "GPU"}
+    (tmp_path / "vps.json").write_text('{"hardware": "VPS"}', encoding="utf-8")
+    assert client.get("/api/metrics").json()["production"] == {"hardware": "VPS"}
