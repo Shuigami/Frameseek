@@ -7,7 +7,7 @@ Frameseek renvoie le plan exact avec son timecode, sa miniature et une lecture d
 Il cherche à la fois dans l'image (embeddings vision-langage SigLIP 2) et dans les
 dialogues (transcription Whisper + BGE-M3), puis fusionne les deux (Reciprocal Rank Fusion).
 
-> Statut : phase 3, démo locale complète (API + front). Démo en ligne prévue sur `frameseek.shuii.net`.
+> Statut : phase 5, mise en ligne sur `frameseek.shuii.net`.
 
 ## Structure
 
@@ -57,6 +57,24 @@ Une requête est encodée deux fois : SigLIP 2 cherche dans les images clés, BG
 sparse) dans les répliques. Chaque réplique est rattachée aux plans qu'elle chevauche, les deux
 classements sont fusionnés par RRF au niveau du plan, puis les plans voisins d'un même film
 sont regroupés en scènes.
+
+## Mettre en ligne
+
+Le VPS n'a pas de GPU : l'indexation se fait sur le PC de dev, le serveur ne fait qu'encoder la
+requête et interroger Qdrant. Les deux encodeurs de requête tournent sur CPU en ONNX int8
+(`frameseek export-onnx`, environ 1,1 Go de poids mappés depuis le disque, ~450 Mo de RAM propre) ;
+l'export vérifie qu'ils restent fidèles à torch (cosinus ≥ 0,98) et le hybride garde 92 % au top 5.
+
+```sh
+uv run frameseek export-onnx                    # encodeurs CPU dans data/models/
+git tag v0.1.0 && git push --tags               # CI : image ghcr.io/shuigami/frameseek
+uv run frameseek publish --host user@serveur    # index, vidéos, modèles, puis redémarrage
+```
+
+`publish` n'envoie que les fichiers nouveaux ou modifiés (ssh + tar), restaure les snapshots
+Qdrant et redémarre l'app. Sur le serveur, la démo tourne dans `/srv/frameseek`
+([`deploy/compose.yml`](deploy/compose.yml)) derrière un Caddy partagé ; l'API limite à
+30 recherches par minute et par IP et garde en cache les 512 dernières requêtes.
 
 ## Évaluation
 

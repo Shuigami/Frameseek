@@ -7,14 +7,18 @@ import main
 class FakeSearcher:
     film = {"id": "0123456789abcdef", "title": "Test", "year": 2020}
     films = {film["id"]: {**film, "license": "CC BY 4.0", "source": "x", "duration": 60.0}}
+    calls = 0
 
     def search(self, q, limit, film):
+        self.calls += 1
         return {"query": q, "limit": limit, "film": film, "scenes": []}
 
 
 @pytest.fixture
 def client():
     main.app.state.searcher = FakeSearcher()
+    main._search.cache_clear()
+    main._recent.clear()
     return TestClient(main.app)  # sans `with` : le lifespan ne charge pas les vrais modèles
 
 
@@ -52,3 +56,16 @@ def test_films(client):
 )
 def test_files_outside_whitelist_are_404(client, url):
     assert client.get(url).status_code == 404
+
+
+def test_repeated_search_is_cached(client):
+    for _ in range(3):
+        client.get("/api/search", params={"q": "un lama"})
+    assert main.app.state.searcher.calls == 1
+
+
+def test_search_rate_limited_per_ip(client):
+    for i in range(main.SEARCH_PER_MINUTE):
+        assert client.get("/api/search", params={"q": f"q{i}"}).status_code == 200
+    r = client.get("/api/search", params={"q": "encore"})
+    assert r.status_code == 429 and r.headers["retry-after"] == "60"

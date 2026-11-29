@@ -1,0 +1,12 @@
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!indexer/frameseek
+!api/main.py
+!eval/results/summary.json
+!web
+web/node_modules
+web/build
+web/.svelte-kit
+**/__pycache__

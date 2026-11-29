@@ -1,0 +1,37 @@
+# Production sur le VPS, dans /srv/frameseek (copié par `frameseek publish`).
+# Derrière le Caddy partagé de /srv/proxy : bloc à ajouter dans son Caddyfile
+#   frameseek.shuii.net {
+#   	encode zstd gzip
+#   	reverse_proxy frameseek-app:8000
+#   }
+name: frameseek
+
+services:
+  app:
+    image: ghcr.io/shuigami/frameseek:${FRAMESEEK_TAG:-latest}
+    restart: unless-stopped
+    volumes:
+      - ./data:/data:ro
+    depends_on:
+      - qdrant
+    # ~450 Mo en propre ; les poids ONNX (1,1 Go) sont mappés depuis le disque, en cache
+    # libérable : la limite en garde une partie en RAM sans gêner Vulu (VPS de 4 Go partagé)
+    mem_limit: 1200m
+    networks:
+      default: {}
+      proxy:
+        aliases: [frameseek-app]
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.2
+    restart: unless-stopped
+    volumes:
+      - qdrant:/qdrant/storage
+    mem_limit: 400m
+
+networks:
+  proxy:
+    external: true
+
+volumes:
+  qdrant:

@@ -49,7 +49,11 @@
 		search(query, f, ctrl.signal)
 			.then((r) => (result = r))
 			.catch((e) => {
-				if (e.name !== 'AbortError') error = 'Le moteur de recherche ne répond pas. Réessayez dans un instant.';
+				if (e.name === 'AbortError') return;
+				error =
+					e.cause === 429
+						? e.message
+						: 'Le moteur de recherche ne répond pas. Réessayez dans un instant.';
 			})
 			.finally(() => {
 				if (!ctrl.signal.aborted) loading = false;

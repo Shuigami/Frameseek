@@ -50,6 +50,8 @@ export type Benchmarks = {
 
 async function get<T>(url: string, signal?: AbortSignal): Promise<T> {
 	const r = await fetch(url, { signal });
+	// 429 : limite de recherches par minute, le message de l'API s'affiche tel quel
+	if (r.status === 429) throw new Error((await r.json()).detail, { cause: 429 });
 	if (!r.ok) throw new Error(`HTTP ${r.status}`);
 	return r.json();
 }

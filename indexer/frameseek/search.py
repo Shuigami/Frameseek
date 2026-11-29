@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import json
+import os
 import time
 from dataclasses import dataclass, field
 from itertools import islice
@@ -144,8 +145,16 @@ class Searcher:
             for kf in self.keyframes[fid]:
                 thumbs.setdefault(kf["shot"], f"/thumbs/{fid}/{kf['file']}")
             self.thumbs[fid] = thumbs
-        self.siglip = encoders.Siglip(device)
-        self.bge = encoders.BgeM3(device)
+        # FRAMESEEK_MODELS : dossier des encodeurs ONNX (VPS sans GPU, sans torch)
+        models = os.environ.get("FRAMESEEK_MODELS")
+        if models:
+            from . import onnx_encoders
+
+            self.siglip = onnx_encoders.SiglipText(Path(models))
+            self.bge = onnx_encoders.BgeM3(Path(models))
+        else:
+            self.siglip = encoders.Siglip(device)
+            self.bge = encoders.BgeM3(device)
         self.qdrant = store.client()
         self._clip = None
 

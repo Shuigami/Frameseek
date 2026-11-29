@@ -4,7 +4,16 @@ version = "0.1.0"
 description = "Moteur de recherche de scènes vidéo en langage naturel (image + dialogues)."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
-dependencies = ["qdrant-client>=1.15", "numpy", "fastapi>=0.115", "uvicorn>=0.30"]
+dependencies = [
+    "qdrant-client>=1.15",
+    "numpy",
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    # encodeurs de requête sur CPU (VPS sans GPU), sans torch
+    "onnxruntime>=1.20",
+    "tokenizers>=0.20",
+    "sentencepiece",
+]
 
 [project.scripts]
 frameseek = "frameseek.cli:main"
@@ -29,6 +38,9 @@ indexer = [
     "matplotlib",
     "jupyter",
     "ipykernel",
+    # export des encodeurs de requête en ONNX int8 (frameseek export-onnx)
+    "onnx",
+    "onnxscript",
 ]
 
 [tool.uv]

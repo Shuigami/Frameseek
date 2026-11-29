@@ -1,13 +1,16 @@
-"""API Frameseek : recherche, films, miniatures et vidéos (en local ; Caddy les servira en prod).
+"""API Frameseek : recherche, films, miniatures et vidéos, front compilé.
 
 Lancer : uv run uvicorn main:app --app-dir api
 """
 
 import re
+import time
+from collections import defaultdict, deque
 from contextlib import asynccontextmanager
+from functools import lru_cache
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -18,6 +21,8 @@ WEB = Path(__file__).parents[1] / "web" / "build"
 METRICS = Path(__file__).parents[1] / "eval" / "results" / "summary.json"
 FILM_ID = re.compile(r"^[0-9a-f]{16}$")
 THUMB = re.compile(r"^\d{4}_\d\.jpg$")
+SEARCH_PER_MINUTE = 30  # par IP : large pour un humain, coupe les scripts sur un VPS à 2 vCPU
+_recent: dict[str, deque[float]] = defaultdict(deque)
 
 
 @asynccontextmanager
@@ -26,6 +31,11 @@ async def lifespan(app: FastAPI):
         from frameseek.search import Searcher
 
         app.state.searcher = Searcher(INDEX)
+        # charge les poids mappés en mémoire avant la première vraie requête (sinon ~2 s)
+        try:
+            app.state.searcher.search("warm up", 1)
+        except Exception as e:  # Qdrant pas encore prêt : la première requête sera lente
+            print(f"échauffement impossible : {e}")
     yield
 
 
@@ -38,8 +48,28 @@ def _film_id(fid: str) -> str:
     return fid
 
 
+def _rate_limit(ip: str) -> None:
+    now = time.monotonic()
+    if len(_recent) > 10_000:  # shortcut: tout oublier plutôt que trier, suffit pour une démo
+        _recent.clear()
+    hits = _recent[ip]
+    while hits and hits[0] <= now - 60:
+        hits.popleft()
+    if len(hits) >= SEARCH_PER_MINUTE:
+        raise HTTPException(
+            429, "Trop de recherches d'affilée : réessayez dans une minute.", {"Retry-After": "60"}
+        )
+    hits.append(now)
+
+
+@lru_cache(maxsize=512)  # les requêtes d'exemple reviennent à chaque visite
+def _search(q: str, limit: int, film: str | None) -> dict:
+    return app.state.searcher.search(q, limit, film)
+
+
 @app.get("/api/search")
 def search(
+    request: Request,
     q: str = Query(min_length=1, max_length=200),
     limit: int = Query(12, ge=1, le=48),
     film: str | None = None,
@@ -47,7 +77,9 @@ def search(
     q = q.strip()
     if not q:
         raise HTTPException(422, "requête vide")
-    return app.state.searcher.search(q, limit, _film_id(film) if film else None)
+    film = _film_id(film) if film else None
+    _rate_limit(request.client.host if request.client else "?")
+    return _search(q, limit, film)
 
 
 @app.get("/api/films")

@@ -137,3 +137,31 @@ def export(index_dir: Path, out: Path) -> list[Path]:
         json.dumps(films, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     return [*written, out / "thumbs", out / "films.json"]
+
+
+def restore(snap_dir: Path) -> list[str]:
+    """Remplace les collections par les snapshots de `export` (côté VPS, après publish)."""
+    import time
+
+    import httpx
+
+    for _ in range(30):  # Qdrant vient souvent juste de démarrer
+        try:
+            if httpx.get(f"{URL}/readyz", timeout=2).is_success:
+                break
+        except httpx.TransportError:
+            pass
+        time.sleep(2)
+    done = []
+    for col in (SHOTS, DIALOGUE):
+        path = snap_dir / f"{col}.snapshot"
+        with path.open("rb") as f:
+            r = httpx.post(
+                f"{URL}/collections/{col}/snapshots/upload",
+                params={"priority": "snapshot", "wait": "true"},
+                files={"snapshot": (path.name, f)},
+                timeout=600,
+            )
+        r.raise_for_status()
+        done.append(col)
+    return done

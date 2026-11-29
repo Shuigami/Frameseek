@@ -19,6 +19,12 @@ def main(argv: list[str] | None = None) -> int:
     p_index.add_argument("keys", nargs="*", help="clés du corpus, par ex. sintel")
     p_export = sub.add_parser("export", help="snapshots Qdrant + miniatures pour le VPS")
     p_export.add_argument("--out", type=Path, default=DATA / "export")
+    p_pub = sub.add_parser("publish", help="envoyer l'index sur le VPS et redémarrer la démo")
+    p_pub.add_argument("--host", required=True, help="cible ssh, par ex. user@serveur")
+    p_restore = sub.add_parser("restore", help="recharger les snapshots dans Qdrant (VPS)")
+    p_restore.add_argument("--dir", type=Path, default=DATA / "snapshots")
+    p_onnx = sub.add_parser("export-onnx", help="encodeurs de requête en ONNX int8 pour le CPU")
+    p_onnx.add_argument("--out", type=Path, default=DATA / "models")
     p_eval = sub.add_parser(
         "eval", help="mesurer les variantes de recherche sur eval/queries.jsonl"
     )
@@ -39,6 +45,26 @@ def main(argv: list[str] | None = None) -> int:
         from .search import Searcher
 
         evaluate(Searcher(DATA / "index"), args.queries, args.out, names)
+        return 0
+
+    if args.cmd == "publish":
+        from .publish import publish
+
+        publish(args.host)
+        return 0
+
+    if args.cmd == "restore":
+        from .store import restore
+
+        for col in restore(args.dir):
+            print(f"{col} : restauré")
+        return 0
+
+    if args.cmd == "export-onnx":
+        from .onnx_export import export as export_onnx
+
+        for model, cos in export_onnx(args.out).items():
+            print(f"{model} : cosinus minimal avec torch {cos:.4f}")
         return 0
 
     if args.cmd == "export":

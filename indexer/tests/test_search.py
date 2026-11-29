@@ -53,3 +53,17 @@ def test_dialogue_wins_a_tie_with_image():
 def test_limit():
     hits = fuse([("a", i) for i in (0, 2, 4)] + [("b", 0)], [], SHOTS)
     assert len(group_scenes(hits, SHOTS, limit=2)) == 2
+
+
+def test_siglip_tokenizer_pads_and_truncates_like_hf():
+    from frameseek.onnx_encoders import SiglipTokenizer
+
+    class FakeSp:
+        def encode(self, texts):
+            return [[len(t)] * len(t) for t in texts]
+
+    tok = SiglipTokenizer.__new__(SiglipTokenizer)
+    tok.sp = FakeSp()
+    short, long = tok(["Ab", "x" * 100])
+    assert list(short[:3]) == [2, 2, 1] and not short[3:].any()  # <eos> puis remplissage
+    assert len(long) == 64 and long[-1] == 1 and long[-2] == 100  # coupé, <eos> conservé
