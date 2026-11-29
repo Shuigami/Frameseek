@@ -1,0 +1,23 @@
+# Corpus de la démo : uniquement des films sous licence libre.
+# `frameseek index` indexe tout ; `frameseek index sintel` un seul film.
+
+[films.tears_of_steel]
+file = "media/tears_of_steel_720p.mov"
+title = "Tears of Steel"
+year = 2012
+license = "CC BY 3.0"
+source = "https://mango.blender.org"
+
+[films.sintel]
+file = "media/Sintel.2010.1080p.mkv"
+title = "Sintel"
+year = 2010
+license = "CC BY 3.0"
+source = "https://durian.blender.org"
+
+[films.big_buck_bunny]
+file = "media/big_buck_bunny_720p_h264.mov"
+title = "Big Buck Bunny"
+year = 2008
+license = "CC BY 3.0"
+source = "https://peach.blender.org"

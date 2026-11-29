@@ -7,7 +7,7 @@ Frameseek renvoie le plan exact avec son timecode, sa miniature et une lecture d
 Il cherche à la fois dans l'image (embeddings vision-langage SigLIP 2) et dans les
 dialogues (transcription Whisper + BGE-M3), puis fusionne les deux (Reciprocal Rank Fusion).
 
-> Statut : phase 0 (socle). Démo prévue sur `frameseek.shuii.net`.
+> Statut : phase 2 (pipeline d'indexation). Démo prévue sur `frameseek.shuii.net`.
 
 ## Structure
 
@@ -28,7 +28,19 @@ uv run pytest
 docker compose up -d       # Qdrant sur http://localhost:6333
 ```
 
-Les films vont dans `media/` (ignoré par git).
+Les films vont dans `media/` (ignoré par git) et sont décrits dans [`corpus.toml`](corpus.toml).
+
+## Indexer (PC avec GPU NVIDIA)
+
+```sh
+uv sync --group indexer    # torch CUDA, SigLIP 2, Whisper, BGE-M3
+uv run frameseek index     # tout le corpus ; `frameseek index sintel` pour un seul film
+uv run frameseek export    # snapshots Qdrant + miniatures + films.json dans data/export/
+```
+
+Chaque étape (plans, images clés, SigLIP 2, transcription, fenêtres de dialogue, BGE-M3)
+est mise en cache dans `data/index/<hash du fichier>/` : une indexation interrompue reprend
+là où elle s'était arrêtée, et relancer un film déjà indexé ne fait que le renvoyer à Qdrant.
 
 ## Médias
 

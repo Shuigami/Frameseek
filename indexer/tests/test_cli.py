@@ -1,12 +1,20 @@
-import pytest
+from pathlib import Path
 
-from frameseek.cli import main
+from frameseek.cli import load_corpus, main
 
-
-def test_index_requires_film():
-    with pytest.raises(SystemExit):
-        main(["index"])
+CORPUS = Path(__file__).parents[2] / "corpus.toml"
 
 
-def test_index_stub_returns_nonzero():
-    assert main(["index", "sintel.mkv"]) == 1
+def test_corpus_loads():
+    films = load_corpus(CORPUS)
+    assert films and all(f.title and f.license for f in films)
+
+
+def test_unknown_key_is_rejected():
+    assert main(["--corpus", str(CORPUS), "index", "nope"]) == 2
+
+
+def test_missing_file_is_rejected(tmp_path):
+    corpus = tmp_path / "c.toml"
+    corpus.write_text('[films.x]\nfile = "absent.mkv"\ntitle = "X"\n', encoding="utf-8")
+    assert main(["--corpus", str(corpus), "index"]) == 2

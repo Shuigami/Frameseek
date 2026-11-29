@@ -3,8 +3,8 @@ name = "frameseek"
 version = "0.1.0"
 description = "Moteur de recherche de scènes vidéo en langage naturel (image + dialogues)."
 readme = "README.md"
-requires-python = ">=3.12"
-dependencies = []
+requires-python = ">=3.12,<3.13"
+dependencies = ["qdrant-client>=1.15", "numpy"]
 
 [project.scripts]
 frameseek = "frameseek.cli:main"
