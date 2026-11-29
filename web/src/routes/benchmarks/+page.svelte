@@ -7,7 +7,7 @@
 	$effect(() => {
 		benchmarks()
 			.then((b) => (data = b))
-			.catch(() => (error = 'Les résultats de l’évaluation ne sont pas disponibles pour le moment.'));
+			.catch(() => (error = 'Evaluation results are not available right now.'));
 	});
 
 	// ordre de lecture : ce que chaque brique apporte seule, puis la fusion et ses réglages
@@ -24,9 +24,9 @@
 	];
 	const DEFAULT = 'hybrid';
 	const TYPES: [string, string][] = [
-		['visual', 'Visuelles'],
+		['visual', 'Visual'],
 		['dialogue', 'Dialogue'],
-		['mixed', 'Mixtes']
+		['mixed', 'Mixed']
 	];
 
 	const rows = $derived(
@@ -36,7 +36,7 @@
 	const prodRows = $derived(
 		prod ? ORDER.filter((k) => prod.configs[k]).map((k) => ({ key: k, ...prod.configs[k] })) : []
 	);
-	const pc = (x: number) => `${Math.round(x * 100)} %`;
+	const pc = (x: number) => `${Math.round(x * 100)}%`;
 	const ms = (x?: number) => (x === undefined ? '—' : `${Math.round(x)} ms`);
 	const best = (metric: 'recall@1' | 'recall@5' | 'recall@10' | 'mrr') =>
 		Math.max(...rows.map((r) => r.metrics[metric]));
@@ -52,9 +52,9 @@
 			Benchmarks
 		</h1>
 		<p class="mt-5 max-w-[62ch] text-lg leading-relaxed text-muted">
-			Chaque variante de la recherche rejoue les mêmes requêtes annotées. Une requête est
-			réussie au rang <i>k</i> si l’une des <i>k</i> premières scènes est dans le bon film et chevauche
-			le moment attendu.
+			Each search variant replays the same annotated queries. A query is a hit at rank <i>k</i>
+			if one of the first <i>k</i> scenes is in the right film and overlaps
+			the expected moment.
 		</p>
 	</header>
 
@@ -62,20 +62,20 @@
 		<p class="mt-12 text-dialogue">{error}</p>
 	{:else if data}
 		<p class="mt-8 text-sm text-muted">
-			{data.queries} requêtes, mesuré le {new Date(data.date).toLocaleDateString('fr-FR')} sur {data.hardware}.
+			{data.queries} queries, measured on {new Date(data.date).toLocaleDateString('en-GB')} on {data.hardware}.
 		</p>
 
 		<div class="mt-4 overflow-x-auto">
 			<table class="w-full min-w-[720px] border-collapse text-left">
-				<caption class="sr-only">Résultats par variante de la recherche</caption>
+				<caption class="sr-only">Results by search variant</caption>
 				<thead class="text-sm text-muted">
 					<tr class="border-b border-ink">
-						<th scope="col" class="py-2 pr-4 font-medium">Variante</th>
+						<th scope="col" class="py-2 pr-4 font-medium">Variant</th>
 						<th scope="col" class="px-3 py-2 text-right font-medium">Recall@1</th>
 						<th scope="col" class="px-3 py-2 text-right font-medium">Recall@5</th>
 						<th scope="col" class="px-3 py-2 text-right font-medium">Recall@10</th>
 						<th scope="col" class="px-3 py-2 text-right font-medium">MRR</th>
-						<th scope="col" class="px-3 py-2 text-right font-medium">Latence p50</th>
+						<th scope="col" class="px-3 py-2 text-right font-medium">p50 latency</th>
 						<th scope="col" class="py-2 pl-3 text-right font-medium">p95</th>
 					</tr>
 				</thead>
@@ -100,29 +100,29 @@
 			</table>
 		</div>
 		<p class="mt-3 text-sm text-muted">
-			En gras : le meilleur score de chaque colonne. Sur fond clair : la variante servie par le
-			site. La latence inclut l’encodage de la requête et la recherche ; CLIP est cherché en mémoire,
-			sa latence ne se compare pas aux autres.
+			Bold: the best score in each column. Highlighted: the variant this site serves. Latency
+			includes encoding the query and searching; CLIP is searched in memory, so its latency is not
+			comparable.
 		</p>
 
 		{#if prod}
-			<h2 class="mt-16 text-2xl font-bold [font-stretch:75%]">En production</h2>
+			<h2 class="mt-16 text-2xl font-bold [font-stretch:75%]">In production</h2>
 			<p class="mt-3 max-w-[62ch] text-muted">
-				Les mêmes {prod.queries} requêtes, rejouées sur le serveur qui héberge ce site : {prod.hardware},
-				le {new Date(prod.date).toLocaleDateString('fr-FR')}. La qualité ne bouge pas ; la latence
-				est celle que vous obtenez en cherchant ici.
+				The same {prod.queries} queries, replayed on the server hosting this site ({prod.hardware}) on
+				{new Date(prod.date).toLocaleDateString('en-GB')}. Quality does not change; the latency is
+				what you get when you search here.
 			</p>
 			<div class="mt-4 overflow-x-auto">
 				<table class="w-full min-w-[640px] border-collapse text-left">
-					<caption class="sr-only">Résultats mesurés sur le serveur de production</caption>
+					<caption class="sr-only">Results measured on the production server</caption>
 					<thead class="text-sm text-muted">
 						<tr class="border-b border-ink">
-							<th scope="col" class="py-2 pr-4 font-medium">Variante</th>
+							<th scope="col" class="py-2 pr-4 font-medium">Variant</th>
 							<th scope="col" class="px-3 py-2 text-right font-medium">Recall@5</th>
 							<th scope="col" class="px-3 py-2 text-right font-medium">MRR</th>
-							<th scope="col" class="px-3 py-2 text-right font-medium">Latence p50</th>
+							<th scope="col" class="px-3 py-2 text-right font-medium">p50 latency</th>
 							<th scope="col" class="px-3 py-2 text-right font-medium">p95</th>
-							<th scope="col" class="py-2 pl-3 text-right font-medium">p50 sur GPU</th>
+							<th scope="col" class="py-2 pl-3 text-right font-medium">p50 on GPU</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -146,23 +146,23 @@
 			</div>
 		{/if}
 
-		<h2 class="mt-16 text-2xl font-bold [font-stretch:75%]">Recall@5 par type de requête</h2>
+		<h2 class="mt-16 text-2xl font-bold [font-stretch:75%]">Recall@5 by query type</h2>
 		<div class="mt-4 overflow-x-auto">
 			<table class="w-full min-w-[640px] border-collapse text-left">
-				<caption class="sr-only">Recall@5 par type et par langue de requête</caption>
+				<caption class="sr-only">Recall@5 by query type and language</caption>
 				<thead class="text-sm text-muted">
 					<tr class="border-b border-ink">
-						<th scope="col" class="py-2 pr-4 font-medium">Variante</th>
+						<th scope="col" class="py-2 pr-4 font-medium">Variant</th>
 						{#each TYPES as [k, label] (k)}
 							<th scope="col" class="px-3 py-2 text-right font-medium"
 								>{label} <span class="font-normal">({rows[0]?.by_type[k]?.n})</span></th
 							>
 						{/each}
 						<th scope="col" class="px-3 py-2 text-right font-medium"
-							>Anglais <span class="font-normal">({rows[0]?.by_lang.en?.n})</span></th
+							>English <span class="font-normal">({rows[0]?.by_lang.en?.n})</span></th
 						>
 						<th scope="col" class="py-2 pl-3 text-right font-medium"
-							>Français <span class="font-normal">({rows[0]?.by_lang.fr?.n})</span></th
+							>French <span class="font-normal">({rows[0]?.by_lang.fr?.n})</span></th
 						>
 					</tr>
 				</thead>
@@ -184,18 +184,17 @@
 		</div>
 
 		<section class="mt-16 max-w-[68ch] leading-relaxed">
-			<h2 class="text-2xl font-bold [font-stretch:75%]">Méthode</h2>
+			<h2 class="text-2xl font-bold [font-stretch:75%]">Method</h2>
 			<p class="mt-3 text-muted">
-				Les requêtes sont écrites à partir de planches-contact des plans et des transcriptions :
-				des descriptions de ce qu’on voit, des répliques reformulées comme on s’en souvient, et
-				des requêtes mixtes qui combinent les deux. Décrire les images clés favorise un peu la
-				recherche par l’image. Un tiers est en français alors que tous les dialogues sont en anglais. Chaque
-				requête donne un ou plusieurs intervalles de temps attendus. Les seuils des dialogues ont
-				été choisis sur ce même jeu de requêtes : les chiffres de la variante par défaut sont donc
-				un peu optimistes.
+				The queries were written from contact sheets of the shots and from the transcripts:
+				descriptions of what is on screen, lines paraphrased the way you remember them, and mixed
+				queries that combine both. Describing keyframes slightly favours image search. A third of
+				the queries are in French, while all the dialogue is in English. Each query gives one or
+				more expected time ranges. The dialogue thresholds were tuned on this same query set, so the
+				default variant's numbers are slightly optimistic.
 			</p>
 		</section>
 	{:else}
-		<p class="mt-12 text-sm text-muted">Chargement…</p>
+		<p class="mt-12 text-sm text-muted">Loading…</p>
 	{/if}
 </main>

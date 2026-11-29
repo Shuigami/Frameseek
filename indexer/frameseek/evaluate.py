@@ -18,21 +18,21 @@ import numpy as np
 from .search import Config
 
 CONFIGS: dict[str, tuple[str, Config]] = {
-    "image": ("Image seule (SigLIP 2)", Config(dialogue=False)),
-    "image_clip": ("Image seule (CLIP ViT-B/32)", Config(dialogue=False, image_model="clip")),
+    "image": ("Image only (SigLIP 2)", Config(dialogue=False)),
+    "image_clip": ("Image only (CLIP ViT-B/32)", Config(dialogue=False, image_model="clip")),
     "image_1kf": (
-        "Image seule, 1 image clé par plan",
+        "Image only, 1 keyframe per shot",
         Config(dialogue=False, first_keyframe_only=True),
     ),
-    "dialogue_dense": ("Dialogue seul (dense)", Config(image=False, sparse=False)),
-    "dialogue_hybrid": ("Dialogue seul (dense + sparse)", Config(image=False)),
-    "hybrid": ("Hybride RRF (par défaut)", Config()),
+    "dialogue_dense": ("Dialogue only (dense)", Config(image=False, sparse=False)),
+    "dialogue_hybrid": ("Dialogue only (dense + sparse)", Config(image=False)),
+    "hybrid": ("Hybrid RRF (default)", Config()),
     "hybrid_no_threshold": (
-        "Hybride sans seuil sur les dialogues",
+        "Hybrid without dialogue threshold",
         Config(dense_min=0, sparse_min=0),
     ),
-    "hybrid_dense_060": ("Hybride, seuil dense 0,60", Config(dense_min=0.60)),
-    "hybrid_dense_070": ("Hybride, seuil dense 0,70", Config(dense_min=0.70)),
+    "hybrid_dense_060": ("Hybrid, dense threshold 0.60", Config(dense_min=0.60)),
+    "hybrid_dense_070": ("Hybrid, dense threshold 0.70", Config(dense_min=0.70)),
 }
 K = 10  # on regarde les 10 premières scènes
 
@@ -94,7 +94,7 @@ def run(searcher, queries: list[dict], cfg: Config) -> dict:
 def hardware() -> str:
     """« GPU NVIDIA GeForce RTX 4060 » ou « CPU x86_64 » : ce qui fait la latence."""
     if os.environ.get("FRAMESEEK_MODELS"):  # encodeurs ONNX, sans torch (image de production)
-        return f"CPU {platform.machine()} {os.cpu_count()} cœurs, encodeurs ONNX int8"
+        return f"CPU {platform.machine()}, {os.cpu_count()} cores, ONNX int8 encoders"
     import torch
 
     if torch.cuda.is_available():

@@ -7,17 +7,17 @@
 	let { children }: LayoutProps = $props();
 
 	const links = [
-		{ href: '/', label: 'Recherche' },
+		{ href: '/', label: 'Search' },
 		{ href: '/benchmarks/', label: 'Benchmarks' }
 	];
 </script>
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
-	<title>Frameseek — recherche de scènes dans les films</title>
+	<title>Frameseek — find any scene in a film</title>
 	<meta
 		name="description"
-		content="Décrivez un moment de film : Frameseek retrouve le plan exact, dans l'image comme dans les dialogues."
+		content="Describe a moment from a film: Frameseek finds the exact shot, from the picture or the dialogue."
 	/>
 </svelte:head>
 

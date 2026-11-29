@@ -4,13 +4,15 @@
 	import { page } from '$app/state';
 	import { films as loadFilms, search, tc, type Film, type Scene, type SearchResult } from '#lib/api.ts';
 
-	// des requêtes qui montrent les deux moteurs : ce qu'on voit, ce qu'on entend, un nom propre
+	// des requêtes qui montrent les deux moteurs : ce qu'on voit, ce qu'on entend, un nom propre,
+	// et une en français (les requêtes sont multilingues)
 	const EXAMPLES = [
-		'un lama sur une montagne',
-		'des champignons dans une forêt sombre',
+		'a llama on a mountain',
+		'mushrooms in a dark forest',
 		'a giant robot in a city street',
-		'quelqu’un demande un moment à un passant',
-		'il a peur de la main robotique',
+		'someone asks a stranger if he has a moment',
+		'he is scared of the robotic hand',
+		'un dragon dans la neige',
 		'Gatekeepers'
 	];
 
@@ -53,7 +55,7 @@
 				error =
 					e.cause === 429
 						? e.message
-						: 'Le moteur de recherche ne répond pas. Réessayez dans un instant.';
+						: 'The search engine is not responding. Try again in a moment.';
 			})
 			.finally(() => {
 				if (!ctrl.signal.aborted) loading = false;
@@ -89,8 +91,8 @@
 			Frameseek
 		</h1>
 		<p class="mt-5 max-w-[54ch] text-lg leading-relaxed text-muted">
-			Décrivez un moment de film. Frameseek retrouve le plan exact, dans l’image comme dans les
-			dialogues, et le lance au bon moment.
+			Describe a moment from a film. Frameseek finds the exact shot, from what you see or what is
+			said, and plays it from there.
 		</p>
 	</header>
 
@@ -101,36 +103,36 @@
 			run(input);
 		}}
 	>
-		<label for="q" class="sr-only">Décrire une scène ou une réplique</label>
+		<label for="q" class="sr-only">Describe a scene or a line of dialogue</label>
 		<input
 			id="q"
 			type="search"
 			bind:value={input}
 			maxlength="200"
 			autocomplete="off"
-			placeholder="une scène, une réplique, un nom…"
+			placeholder="a scene, a line, a name…"
 			class="h-14 min-w-[16rem] flex-1 rounded-md border border-rule bg-sheet px-4 text-lg placeholder:text-muted/70 focus:border-ink focus:outline-none"
 		/>
-		<label for="film" class="sr-only">Limiter à un film</label>
+		<label for="film" class="sr-only">Limit to one film</label>
 		<select
 			id="film"
 			bind:value={film}
 			onchange={() => input.trim() && run(input)}
 			class="h-14 rounded-md border border-rule bg-sheet px-3 text-base"
 		>
-			<option value="">Tous les films</option>
+			<option value="">All films</option>
 			{#each filmList as f (f.id)}
 				<option value={f.id}>{f.title}</option>
 			{/each}
 		</select>
 		<button
 			class="h-14 rounded-md bg-ink px-7 text-base font-semibold text-sheet hover:bg-ink/85"
-			>Chercher</button
+			>Search</button
 		>
 	</form>
 
 	<div class="mt-4 flex max-w-4xl flex-wrap items-center gap-2">
-		<span class="mr-1 text-sm text-muted">Essayer</span>
+		<span class="mr-1 text-sm text-muted">Try</span>
 		{#each EXAMPLES as ex (ex)}
 			<button
 				type="button"
@@ -147,19 +149,19 @@
 		{#if error}
 			<p class="text-dialogue">{error}</p>
 		{:else if loading && !result}
-			<p class="text-sm text-muted">Recherche…</p>
+			<p class="text-sm text-muted">Searching…</p>
 		{:else if result}
 			<p class="mb-5 text-sm text-muted">
 				{#if loading}
-					Recherche…
+					Searching…
 				{:else if result.scenes.length}
-					{result.scenes.length} scènes pour « {result.query} », en {result.took_ms} ms
+					{result.scenes.length} scenes for “{result.query}”, in {result.took_ms} ms
 				{/if}
 			</p>
 			{#if !result.scenes.length}
 				<p class="max-w-[60ch]">
-					Aucune scène pour « {result.query} ». Décrivez ce qu’on voit à l’écran, ou citez une
-					réplique.
+					No scenes for “{result.query}”. Describe what is on screen, or quote a line of
+					dialogue.
 				</p>
 			{:else}
 				<ol
@@ -172,7 +174,7 @@
 								type="button"
 								onclick={() => open(s)}
 								class="group relative block aspect-video w-full overflow-hidden rounded-sm bg-ink"
-								aria-label="Lire {s.title} à {tc(s.t_play)}"
+								aria-label="Play {s.title} at {tc(s.t_play)}"
 							>
 								{#if s.thumb_url}
 									<img
@@ -196,7 +198,7 @@
 							<div
 								class="relative mt-2 h-1.5 rounded-full bg-rule"
 								role="img"
-								aria-label="Position dans le film : de {tc(s.t_start)} à {tc(s.t_end)} sur {tc(
+								aria-label="Position in the film: {tc(s.t_start)} to {tc(s.t_end)} of {tc(
 									s.duration
 								)}"
 							>
@@ -231,7 +233,7 @@
 								<blockquote
 									class="mt-2 line-clamp-3 border-l-2 border-dialogue pl-3 text-sm leading-snug text-muted"
 								>
-									« {s.dialogue.text} »
+									“{s.dialogue.text}”
 								</blockquote>
 							{/if}
 						</li>
@@ -243,8 +245,8 @@
 
 	<footer class="mt-24 border-t border-rule pt-6 text-sm text-muted">
 		<p>
-			Corpus de démonstration : courts métrages libres de la Blender Foundation, sous licences
-			Creative Commons.
+			Demo corpus: open short films from the Blender Foundation, under Creative Commons
+			licenses.
 		</p>
 		<ul class="mt-2 flex flex-wrap gap-x-5 gap-y-1">
 			{#each filmList as f (f.id)}
@@ -264,7 +266,7 @@
 	onclose={() => (playing = null)}
 	onclick={(e) => e.target === dialog && dialog.close()}
 	class="m-auto w-[min(1100px,94vw)] overflow-hidden rounded-md bg-ink p-0 text-sheet backdrop:bg-ink/75"
-	aria-label={playing ? `${playing.title}, à ${tc(playing.t_play)}` : 'Lecteur'}
+	aria-label={playing ? `${playing.title}, at ${tc(playing.t_play)}` : 'Player'}
 >
 	{#if playing}
 		{@const p = playing}
@@ -284,12 +286,12 @@
 			</p>
 			<form method="dialog">
 				<button class="rounded-md border border-sheet/30 px-4 py-1.5 text-sm hover:border-sheet"
-					>Fermer</button
+					>Close</button
 				>
 			</form>
 		</div>
 		{#if p.dialogue}
-			<p class="max-w-[70ch] px-5 pb-5 text-sheet/80">« {p.dialogue.text} »</p>
+			<p class="max-w-[70ch] px-5 pb-5 text-sheet/80">“{p.dialogue.text}”</p>
 		{/if}
 	{/if}
 </dialog>

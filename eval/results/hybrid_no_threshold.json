@@ -1,6 +1,6 @@
 {
  "config": "hybrid_no_threshold",
- "label": "Hybride sans seuil sur les dialogues",
+ "label": "Hybrid without dialogue threshold",
  "metrics": {
   "recall@1": 0.2642,
   "recall@5": 0.8774,

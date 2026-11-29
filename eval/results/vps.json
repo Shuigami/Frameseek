@@ -1,10 +1,10 @@
 {
  "date": "2026-11-29",
  "queries": 106,
- "hardware": "VPS 2 vCPU sans GPU (encodeurs ONNX int8)",
+ "hardware": "a VPS with 2 vCPUs, no GPU, ONNX int8 encoders",
  "configs": {
   "image": {
-   "label": "Image seule (SigLIP 2)",
+   "label": "Image only (SigLIP 2)",
    "metrics": {
     "recall@1": 0.3962,
     "recall@5": 0.5849,
@@ -55,7 +55,7 @@
    }
   },
   "dialogue_hybrid": {
-   "label": "Dialogue seul (dense + sparse)",
+   "label": "Dialogue only (dense + sparse)",
    "metrics": {
     "recall@1": 0.4057,
     "recall@5": 0.4245,
@@ -106,7 +106,7 @@
    }
   },
   "hybrid": {
-   "label": "Hybride RRF (par défaut)",
+   "label": "Hybrid RRF (default)",
    "metrics": {
     "recall@1": 0.717,
     "recall@5": 0.9151,

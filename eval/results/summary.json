@@ -4,7 +4,7 @@
  "hardware": "GPU NVIDIA GeForce RTX 4060",
  "configs": {
   "image": {
-   "label": "Image seule (SigLIP 2)",
+   "label": "Image only (SigLIP 2)",
    "metrics": {
     "recall@1": 0.3868,
     "recall@5": 0.5755,
@@ -55,7 +55,7 @@
    }
   },
   "image_clip": {
-   "label": "Image seule (CLIP ViT-B/32)",
+   "label": "Image only (CLIP ViT-B/32)",
    "metrics": {
     "recall@1": 0.1887,
     "recall@5": 0.3396,
@@ -106,7 +106,7 @@
    }
   },
   "image_1kf": {
-   "label": "Image seule, 1 image clé par plan",
+   "label": "Image only, 1 keyframe per shot",
    "metrics": {
     "recall@1": 0.3868,
     "recall@5": 0.566,
@@ -157,7 +157,7 @@
    }
   },
   "dialogue_dense": {
-   "label": "Dialogue seul (dense)",
+   "label": "Dialogue only (dense)",
    "metrics": {
     "recall@1": 0.3491,
     "recall@5": 0.3679,
@@ -208,7 +208,7 @@
    }
   },
   "dialogue_hybrid": {
-   "label": "Dialogue seul (dense + sparse)",
+   "label": "Dialogue only (dense + sparse)",
    "metrics": {
     "recall@1": 0.4151,
     "recall@5": 0.4434,
@@ -259,7 +259,7 @@
    }
   },
   "hybrid": {
-   "label": "Hybride RRF (par défaut)",
+   "label": "Hybrid RRF (default)",
    "metrics": {
     "recall@1": 0.6792,
     "recall@5": 0.9245,
@@ -310,7 +310,7 @@
    }
   },
   "hybrid_no_threshold": {
-   "label": "Hybride sans seuil sur les dialogues",
+   "label": "Hybrid without dialogue threshold",
    "metrics": {
     "recall@1": 0.2642,
     "recall@5": 0.8774,
@@ -361,7 +361,7 @@
    }
   },
   "hybrid_dense_060": {
-   "label": "Hybride, seuil dense 0,60",
+   "label": "Hybrid, dense threshold 0.60",
    "metrics": {
     "recall@1": 0.6415,
     "recall@5": 0.9434,
@@ -412,7 +412,7 @@
    }
   },
   "hybrid_dense_070": {
-   "label": "Hybride, seuil dense 0,70",
+   "label": "Hybrid, dense threshold 0.70",
    "metrics": {
     "recall@1": 0.6887,
     "recall@5": 0.9057,

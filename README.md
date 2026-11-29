@@ -8,7 +8,7 @@ It searches both the picture (SigLIP 2 vision-language embeddings) and the dialo
 transcription + BGE-M3), then merges the two with Reciprocal Rank Fusion. Queries work in English
 and French.
 
-**Live demo: https://frameseek.shuii.net** (the interface is in French)
+**Live demo: https://frameseek.shuii.net**
 
 ![Searching "a dragon in the snow", playback at the right timecode, then a dialogue search](docs/demo.gif)
 

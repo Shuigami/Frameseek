@@ -1,6 +1,6 @@
 {
  "config": "hybrid_dense_070",
- "label": "Hybride, seuil dense 0,70",
+ "label": "Hybrid, dense threshold 0.70",
  "metrics": {
   "recall@1": 0.6887,
   "recall@5": 0.9057,

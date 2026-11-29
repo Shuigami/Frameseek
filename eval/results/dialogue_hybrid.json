@@ -1,6 +1,6 @@
 {
  "config": "dialogue_hybrid",
- "label": "Dialogue seul (dense + sparse)",
+ "label": "Dialogue only (dense + sparse)",
  "metrics": {
   "recall@1": 0.4151,
   "recall@5": 0.4434,

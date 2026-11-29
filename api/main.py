@@ -37,7 +37,7 @@ async def lifespan(app: FastAPI):
         try:
             app.state.searcher.search("warm up", 1)
         except Exception as e:  # Qdrant pas encore prêt : la première requête sera lente
-            print(f"échauffement impossible : {e}")
+            print(f"warm-up failed: {e}")
     yield
 
 
@@ -46,7 +46,7 @@ app = FastAPI(title="Frameseek", lifespan=lifespan)
 
 def _film_id(fid: str) -> str:
     if not FILM_ID.match(fid):
-        raise HTTPException(404, "film inconnu")
+        raise HTTPException(404, "unknown film")
     return fid
 
 
@@ -59,7 +59,7 @@ def _rate_limit(ip: str) -> None:
         hits.popleft()
     if len(hits) >= SEARCH_PER_MINUTE:
         raise HTTPException(
-            429, "Trop de recherches d'affilée : réessayez dans une minute.", {"Retry-After": "60"}
+            429, "Too many searches in a row: try again in a minute.", {"Retry-After": "60"}
         )
     hits.append(now)
 
@@ -78,7 +78,7 @@ def search(
 ):
     q = q.strip()
     if not q:
-        raise HTTPException(422, "requête vide")
+        raise HTTPException(422, "empty query")
     film = _film_id(film) if film else None
     _rate_limit(request.client.host if request.client else "?")
     return _search(q, limit, film)
@@ -93,7 +93,7 @@ def films():
 @app.get("/api/metrics")
 def metrics():
     if not METRICS.is_file():
-        raise HTTPException(404, "aucune évaluation : lancer `frameseek eval`")
+        raise HTTPException(404, "no evaluation yet: run `frameseek eval`")
     data = json.loads(METRICS.read_text(encoding="utf-8"))
     if METRICS_VPS.is_file():
         data["production"] = json.loads(METRICS_VPS.read_text(encoding="utf-8"))
@@ -104,7 +104,7 @@ def metrics():
 def thumb(fid: str, name: str):
     path = INDEX / _film_id(fid) / "thumbs" / name
     if not THUMB.match(name) or not path.is_file():
-        raise HTTPException(404, "miniature inconnue")
+        raise HTTPException(404, "unknown thumbnail")
     return FileResponse(path, headers={"Cache-Control": "public, max-age=86400"})
 
 
@@ -112,7 +112,7 @@ def thumb(fid: str, name: str):
 def media(fid: str):
     path = INDEX / _film_id(fid) / "video.mp4"
     if not path.is_file():
-        raise HTTPException(404, "vidéo absente")
+        raise HTTPException(404, "video not found")
     return FileResponse(path, media_type="video/mp4")  # gère les requêtes Range (seek)
 
 
