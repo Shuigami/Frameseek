@@ -51,5 +51,14 @@ La démo n'utilise que des films sous licence libre.
 | Sintel (2010) | Blender Foundation | CC BY 3.0 |
 | Tears of Steel (2012) | Blender Foundation | CC BY 3.0 |
 | Big Buck Bunny (2008) | Blender Foundation | CC BY 3.0 |
+| Elephants Dream (2006) | Blender Foundation | CC BY 2.5 |
+| Cosmos Laundromat: First Cycle (2015) | Blender Institute | CC BY-SA 3.0 |
+| Caminandes 3: Llamigos (2016) | Blender Institute | CC BY 3.0 |
+| Spring (2019) | Blender Studio | CC BY 4.0 |
+| Sprite Fright (2021) | Blender Studio | CC BY 4.0 |
+| Charge (2022) | Blender Studio | CC BY 4.0 |
+| Wing It! (2023) | Blender Studio | CC BY 4.0 |
 
-© Blender Foundation, durian.blender.org / mango.blender.org / peach.blender.org.
+© Blender Foundation. La source et la licence de chaque fichier sont dans
+[`corpus.toml`](corpus.toml) ; les licences des films récents sont celles de leur fiche
+Wikimedia Commons.

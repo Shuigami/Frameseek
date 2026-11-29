@@ -21,3 +21,55 @@ title = "Big Buck Bunny"
 year = 2008
 license = "CC BY 3.0"
 source = "https://peach.blender.org"
+
+# Licences relevées sur Wikimedia Commons (fiche de chaque fichier), sauf Elephants Dream
+# (fichier officiel de download.blender.org, licence d'après Commons).
+
+[films.elephants_dream]
+file = "media/elephants_dream_720p.mov"
+title = "Elephants Dream"
+year = 2006
+license = "CC BY 2.5"
+source = "https://download.blender.org/ED/"
+
+[films.cosmos_laundromat]
+file = "media/cosmos_laundromat.webm"
+title = "Cosmos Laundromat: First Cycle"
+year = 2015
+license = "CC BY-SA 3.0"
+source = "https://commons.wikimedia.org/wiki/File:Cosmos_Laundromat_-_First_Cycle_-_Official_Blender_Foundation_release.webm"
+
+[films.spring]
+file = "media/spring.webm"
+title = "Spring"
+year = 2019
+license = "CC BY 4.0"
+source = "https://commons.wikimedia.org/wiki/File:Spring_-_Blender_Open_Movie.webm"
+
+[films.sprite_fright]
+file = "media/sprite_fright.webm"
+title = "Sprite Fright"
+year = 2021
+license = "CC BY 4.0"
+source = "https://commons.wikimedia.org/wiki/File:Sprite_Fright_-_Open_Movie_by_Blender_Studio.webm"
+
+[films.charge]
+file = "media/charge.webm"
+title = "Charge"
+year = 2022
+license = "CC BY 4.0"
+source = "https://commons.wikimedia.org/wiki/File:Charge_-_Blender_Open_Movie-full_movie.webm"
+
+[films.wing_it]
+file = "media/wing_it.webm"
+title = "Wing It!"
+year = 2023
+license = "CC BY 4.0"
+source = "https://commons.wikimedia.org/wiki/File:WING_IT!_-_Blender_Open_Movie-full_movie.webm"
+
+[films.caminandes_3]
+file = "media/caminandes_3_llamigos.webm"
+title = "Caminandes 3: Llamigos"
+year = 2016
+license = "CC BY 3.0"
+source = "https://commons.wikimedia.org/wiki/File:Caminandes_3_-_Llamigos_-_Blender_Animated_Short.webm"
