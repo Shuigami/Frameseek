@@ -17,12 +17,9 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="cmd", required=True)
     p_index = sub.add_parser("index", help="indexer les films du corpus (tous par défaut)")
     p_index.add_argument("keys", nargs="*", help="clés du corpus, par ex. sintel")
-    p_export = sub.add_parser("export", help="snapshots Qdrant + miniatures pour le VPS")
-    p_export.add_argument("--out", type=Path, default=DATA / "export")
     p_pub = sub.add_parser("publish", help="envoyer l'index sur le VPS et redémarrer la démo")
     p_pub.add_argument("--host", required=True, help="cible ssh, par ex. user@serveur")
-    p_restore = sub.add_parser("restore", help="recharger les snapshots dans Qdrant (VPS)")
-    p_restore.add_argument("--dir", type=Path, default=DATA / "snapshots")
+    sub.add_parser("restore", help="reconstruire Qdrant depuis data/index (sur le VPS)")
     p_onnx = sub.add_parser("export-onnx", help="encodeurs de requête en ONNX int8 pour le CPU")
     p_onnx.add_argument("--out", type=Path, default=DATA / "models")
     p_eval = sub.add_parser(
@@ -54,10 +51,13 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.cmd == "restore":
-        from .store import restore
+        from .pipeline import upsert_dir
+        from .store import wait_ready
 
-        for col in restore(args.dir):
-            print(f"{col} : restauré")
+        wait_ready()
+        for meta in sorted((DATA / "index").glob("*/meta.json")):
+            n_shots, n_dialogue = upsert_dir(meta.parent)
+            print(f"{meta.parent.name} : {n_shots} images, {n_dialogue} fenêtres")
         return 0
 
     if args.cmd == "export-onnx":
@@ -65,13 +65,6 @@ def main(argv: list[str] | None = None) -> int:
 
         for model, cos in export_onnx(args.out).items():
             print(f"{model} : cosinus minimal avec torch {cos:.4f}")
-        return 0
-
-    if args.cmd == "export":
-        from .store import export
-
-        for p in export(DATA / "index", args.out):
-            print(p)
         return 0
 
     corpus = load_corpus(args.corpus)

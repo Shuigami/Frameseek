@@ -1,12 +1,9 @@
-"""Qdrant : deux collections (shots, dialogue), upsert par film, export en snapshots."""
+"""Qdrant : deux collections (shots, dialogue), upsert par film."""
 
 from __future__ import annotations
 
 import os
-import shutil
-import urllib.request
 import uuid
-from pathlib import Path
 
 import numpy as np
 from qdrant_client import QdrantClient
@@ -110,58 +107,17 @@ def upsert_film(
     return len(shot_points), len(dialogue_points)
 
 
-def export(index_dir: Path, out: Path) -> list[Path]:
-    """Snapshots des deux collections + miniatures + catalogue des films, prêts pour le VPS."""
-    import json
-
-    out.mkdir(parents=True, exist_ok=True)
-    c = client(timeout=600)  # un snapshot peut être long, surtout sur un volume Docker monté
-    written = []
-    for col in (SHOTS, DIALOGUE):
-        snap = c.create_snapshot(col, wait=True)
-        dest = out / f"{col}.snapshot"
-        urllib.request.urlretrieve(f"{URL}/collections/{col}/snapshots/{snap.name}", dest)
-        c.delete_snapshot(col, snap.name, wait=True)
-        written.append(dest)
-
-    films = []
-    for meta_path in sorted(index_dir.glob("*/meta.json")):
-        meta = json.loads(meta_path.read_text(encoding="utf-8"))
-        films.append(
-            {k: meta[k] for k in ("id", "key", "title", "year", "license", "source", "duration")}
-        )
-        shutil.copytree(
-            meta_path.parent / "thumbs", out / "thumbs" / meta["id"], dirs_exist_ok=True
-        )
-    (out / "films.json").write_text(
-        json.dumps(films, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-    return [*written, out / "thumbs", out / "films.json"]
-
-
-def restore(snap_dir: Path) -> list[str]:
-    """Remplace les collections par les snapshots de `export` (côté VPS, après publish)."""
+def wait_ready(tries: int = 30) -> None:
+    """Attend que Qdrant réponde (il vient souvent juste de démarrer, sur le VPS)."""
     import time
 
     import httpx
 
-    for _ in range(30):  # Qdrant vient souvent juste de démarrer
+    for _ in range(tries):
         try:
             if httpx.get(f"{URL}/readyz", timeout=2).is_success:
-                break
+                return
         except httpx.TransportError:
             pass
         time.sleep(2)
-    done = []
-    for col in (SHOTS, DIALOGUE):
-        path = snap_dir / f"{col}.snapshot"
-        with path.open("rb") as f:
-            r = httpx.post(
-                f"{URL}/collections/{col}/snapshots/upload",
-                params={"priority": "snapshot", "wait": "true"},
-                files={"snapshot": (path.name, f)},
-                timeout=600,
-            )
-        r.raise_for_status()
-        done.append(col)
-    return done
+    raise RuntimeError(f"Qdrant ne répond pas sur {URL}")

@@ -35,7 +35,6 @@ Les films vont dans `media/` (ignoré par git) et sont décrits dans [`corpus.to
 ```sh
 uv sync --group indexer    # torch CUDA, SigLIP 2, Whisper, BGE-M3
 uv run frameseek index     # tout le corpus ; `frameseek index sintel` pour un seul film
-uv run frameseek export    # snapshots Qdrant + miniatures + films.json dans data/export/
 ```
 
 Chaque étape (plans, images clés, SigLIP 2, transcription, fenêtres de dialogue, BGE-M3)
@@ -71,8 +70,9 @@ git tag v0.1.0 && git push --tags               # CI : image ghcr.io/shuigami/fr
 uv run frameseek publish --host user@serveur    # index, vidéos, modèles, puis redémarrage
 ```
 
-`publish` n'envoie que les fichiers nouveaux ou modifiés (ssh + tar), restaure les snapshots
-Qdrant et redémarre l'app. Sur le serveur, la démo tourne dans `/srv/frameseek`
+`publish` n'envoie que les fichiers nouveaux ou modifiés (ssh + tar), y compris les vecteurs de
+chaque film (5 Mo en tout), reconstruit les collections Qdrant sur le serveur et redémarre l'app. Sur le serveur, la démo tourne dans `/srv/frameseek` (à créer une
+fois, au nom de l'utilisateur ssh)
 ([`deploy/compose.yml`](deploy/compose.yml)) derrière un Caddy partagé ; l'API limite à
 30 recherches par minute et par IP et garde en cache les 512 dernières requêtes.
 

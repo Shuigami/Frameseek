@@ -184,7 +184,7 @@ def web_video(src: Path, out: Path) -> None:
 
 def index_film(film: Film, log: Callable[[str], None] = print) -> str:
     """Indexe un film de bout en bout et renvoie son identifiant."""
-    from . import encoders, store
+    from . import encoders
 
     fid = file_id(film.file)
     d = DATA / "index" / fid
@@ -254,15 +254,27 @@ def index_film(film: Film, log: Callable[[str], None] = print) -> str:
     step("vidéo web", d / "video.mp4", lambda: web_video(film.file, d / "video.mp4"))
 
     t = time.time()
-    n_shots, n_dialogue = store.upsert_film(
-        meta,
-        shots,
-        keyframes,
-        np.load(d / "siglip.npy"),
-        windows,
-        np.load(d / "bge_dense.npy"),
-        read_json(d / "bge_sparse.json"),
-        transcript["language"],
-    )
+    n_shots, n_dialogue = upsert_dir(d)
     log(f"  {'qdrant':<14} {time.time() - t:6.1f} s  ({n_shots} images, {n_dialogue} fenêtres)")
     return fid
+
+
+def upsert_dir(d: Path) -> tuple[int, int]:
+    """Envoie à Qdrant un film déjà indexé, depuis ses fichiers de data/index/<id>/.
+
+    Sert aussi sur le VPS (`frameseek restore`) : les vecteurs ne pèsent que quelques Mo, et
+    reconstruire les collections évite les snapshots Qdrant (corrompus quand le stockage est
+    un dossier Windows monté dans Docker).
+    """
+    from . import store
+
+    return store.upsert_film(
+        read_json(d / "meta.json"),
+        read_json(d / "shots.json"),
+        read_json(d / "keyframes.json"),
+        np.load(d / "siglip.npy"),
+        read_json(d / "windows.json"),
+        np.load(d / "bge_dense.npy"),
+        read_json(d / "bge_sparse.json"),
+        read_json(d / "transcript.json")["language"],
+    )

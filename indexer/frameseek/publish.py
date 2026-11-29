@@ -1,10 +1,10 @@
 """Envoi de l'index sur le VPS : `frameseek publish --host user@serveur`.
 
-1. Snapshots Qdrant (comme `frameseek export`).
-2. Envoi par ssh + tar des seuls fichiers nouveaux ou modifiés (taille ou date différente) :
-   pour chaque film, ce que l'API sert (meta, plans, images clés, miniatures, vidéo 720p),
-   plus les encodeurs ONNX, les snapshots et deploy/compose.yml.
-3. Sur le VPS : récupération de l'image, restauration des snapshots, redémarrage de l'app.
+1. Envoi par ssh + tar des seuls fichiers nouveaux ou modifiés (taille ou date différente) :
+   pour chaque film, ce que l'API sert (meta, plans, images clés, miniatures, vidéo 720p) et
+   ses vecteurs, plus les encodeurs ONNX et deploy/compose.yml.
+2. Sur le VPS : récupération de l'image, reconstruction de Qdrant depuis les vecteurs
+   (`frameseek restore`), redémarrage de l'app.
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ from .pipeline import DATA
 
 REMOTE = "/srv/frameseek"
 SERVED = ("meta.json", "shots.json", "keyframes.json", "video.mp4")
+VECTORS = ("siglip.npy", "windows.json", "bge_dense.npy", "bge_sparse.json", "transcript.json")
 
 
 def local_files(data: Path = DATA, compose: Path = Path("deploy/compose.yml")) -> dict[str, Path]:
@@ -26,14 +27,12 @@ def local_files(data: Path = DATA, compose: Path = Path("deploy/compose.yml")) -
         d = meta.parent
         if not (d / "video.mp4").exists():  # indexation pas finie
             continue
-        for name in SERVED:
+        for name in SERVED + VECTORS:
             files[f"data/index/{d.name}/{name}"] = d / name
         for t in sorted((d / "thumbs").glob("*.jpg")):
             files[f"data/index/{d.name}/thumbs/{t.name}"] = t
     for m in sorted((data / "models").iterdir()):
         files[f"data/models/{m.name}"] = m
-    for col in ("shots", "dialogue"):
-        files[f"data/snapshots/{col}.snapshot"] = data / "export" / f"{col}.snapshot"
     return files
 
 
@@ -54,8 +53,9 @@ def _ssh(host: str, cmd: str, **kw) -> subprocess.CompletedProcess:
 def remote_files(host: str) -> dict[str, tuple[int, int]]:
     out = _ssh(
         host,
+        # /srv/frameseek doit exister et appartenir à l'utilisateur ssh (sudo mkdir + chown)
         f"mkdir -p {REMOTE}/data && cd {REMOTE} && "
-        "find compose.yml data -type f -printf '%p\\t%s\\t%T@\\n' 2>/dev/null; true",
+        "{ find compose.yml data -type f -printf '%p\\t%s\\t%T@\\n' 2>/dev/null || true; }",
         capture_output=True,
         text=True,
     ).stdout
@@ -77,10 +77,6 @@ def send(host: str, local: dict[str, Path], rels: list[str]) -> None:
 
 
 def publish(host: str, log=print) -> None:
-    from .store import export
-
-    log("snapshots Qdrant…")
-    export(DATA / "index", DATA / "export")
     local = local_files()
     todo = changed(local, remote_files(host))
     size = sum(local[r].stat().st_size for r in todo)
