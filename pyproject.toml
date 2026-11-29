@@ -1,0 +1,32 @@
+[project]
+name = "frameseek"
+version = "0.1.0"
+description = "Moteur de recherche de scènes vidéo en langage naturel (image + dialogues)."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+frameseek = "frameseek.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8", "pre-commit>=4"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["indexer/frameseek"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["frameseek"]
+
+[tool.pytest.ini_options]
+testpaths = ["indexer/tests"]

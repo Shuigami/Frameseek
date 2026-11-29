@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+# médias, index et snapshots : jamais dans git
+data/
+media/
+node_modules/
+.env
