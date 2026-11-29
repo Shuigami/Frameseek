@@ -9,3 +9,6 @@ data/
 media/
 node_modules/
 .env
+
+# config locale de Claude Code
+.claude/

@@ -162,6 +162,26 @@ def extract_keyframes(path: Path, shots: list[list[float]], thumbs: Path) -> lis
     return keyframes
 
 
+def web_video(src: Path, out: Path) -> None:
+    """MP4 H.264 720p + AAC, lisible partout ; faststart pour pouvoir démarrer au milieu."""
+    import shutil
+
+    nvenc = shutil.which("nvidia-smi") is not None
+    codec = (
+        ["-c:v", "h264_nvenc", "-preset", "p5", "-cq", "26"]
+        if nvenc
+        else ["-c:v", "libx264", "-preset", "veryfast", "-crf", "23"]
+    )
+    tmp = out.with_name(out.stem + ".tmp.mp4")
+    subprocess.run(
+        ["ffmpeg", "-y", "-v", "error", "-i", str(src), "-map", "0:v:0", "-map", "0:a:0?",
+         "-vf", "scale=-2:'min(720,ih)'", "-pix_fmt", "yuv420p", *codec,
+         "-c:a", "aac", "-b:a", "128k", "-ac", "2", "-movflags", "+faststart", str(tmp)],
+        check=True,
+    )  # fmt: skip
+    tmp.replace(out)
+
+
 def index_film(film: Film, log: Callable[[str], None] = print) -> str:
     """Indexe un film de bout en bout et renvoie son identifiant."""
     from . import encoders, store
@@ -231,6 +251,7 @@ def index_film(film: Film, log: Callable[[str], None] = print) -> str:
         encoders.free_gpu()
 
     step("bge-m3", d / "bge_sparse.json", bge)  # écrit en dernier : sert de marqueur
+    step("vidéo web", d / "video.mp4", lambda: web_video(film.file, d / "video.mp4"))
 
     t = time.time()
     n_shots, n_dialogue = store.upsert_film(

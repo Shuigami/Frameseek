@@ -1,0 +1,36 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/wdth.css';
+
+/* Table lumineuse de monteur : surface claire et froide, les images portent la couleur.
+   Bleu-vert pour ce que l'image a trouvé, prune pour ce que les dialogues ont trouvé. */
+@theme {
+	--font-sans: 'Archivo Variable', system-ui, sans-serif;
+	--color-table: #e6e8e3;
+	--color-sheet: #f6f7f3;
+	--color-rule: #c8ccc4;
+	--color-ink: #16191d;
+	--color-muted: #585e65;
+	--color-image: #0e6e78;
+	--color-dialogue: #8a2d62;
+}
+
+@layer base {
+	html {
+		background: var(--color-table);
+		color: var(--color-ink);
+		font-family: var(--font-sans);
+		font-variant-numeric: tabular-nums;
+		-webkit-font-smoothing: antialiased;
+	}
+	:focus-visible {
+		outline: 2px solid var(--color-image);
+		outline-offset: 2px;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		::backdrop {
+			transition: none !important;
+			animation: none !important;
+		}
+	}
+}

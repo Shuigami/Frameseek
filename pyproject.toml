@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Moteur de recherche de scènes vidéo en langage naturel (image + dialogues)."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
-dependencies = ["qdrant-client>=1.15", "numpy"]
+dependencies = ["qdrant-client>=1.15", "numpy", "fastapi>=0.115", "uvicorn>=0.30"]
 
 [project.scripts]
 frameseek = "frameseek.cli:main"
@@ -57,7 +57,8 @@ line-length = 100
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["frameseek"]
+known-first-party = ["frameseek", "main"]
 
 [tool.pytest.ini_options]
-testpaths = ["indexer/tests"]
+testpaths = ["indexer/tests", "api/tests"]
+pythonpath = ["api"]
