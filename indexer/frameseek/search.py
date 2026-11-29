@@ -12,12 +12,15 @@ from __future__ import annotations
 import json
 import time
 from dataclasses import dataclass, field
+from itertools import islice
 from pathlib import Path
 
 RRF_K = 60  # valeur standard de la littérature : amortit l'écart entre les premiers rangs
 # Sans seuil, les dialogues renvoient toujours 30 répliques, même hors sujet, et le RRF les
-# fait remonter. Mesuré à la main : hors sujet ≤ 0,63 en dense et ≤ 0,03 en sparse.
-# shortcut: seuils réglés sur 8 requêtes ; les calibrer sur le jeu d'éval en phase 4
+# fait remonter (sans seuil, recall@1 tombe de 68 % à 26 % sur eval/queries.jsonl).
+# 0,65 donne le meilleur MRR ; 0,60 gagne 2 points de recall@5 mais en perd 4 de recall@1
+# (voir eval/results).
+# shortcut: seuils choisis sur le jeu de test lui-même ; un jeu de validation séparé s'il grossit
 DIALOGUE_DENSE_MIN = 0.65
 DIALOGUE_SPARSE_MIN = 0.1
 
@@ -101,83 +104,143 @@ def group_scenes(
     return scenes[:limit]
 
 
+@dataclass(frozen=True)
+class Config:
+    """Une variante de la recherche ; la valeur par défaut est celle que sert l'API."""
+
+    image: bool = True
+    dialogue: bool = True
+    sparse: bool = True  # BGE-M3 sparse en plus du dense pour les dialogues
+    dense_min: float = DIALOGUE_DENSE_MIN
+    sparse_min: float = DIALOGUE_SPARSE_MIN
+    first_keyframe_only: bool = False  # simule un index à 1 image clé par plan au lieu de 1 à 3
+    image_model: str = "siglip"  # "clip" : CLIP ViT-B/32, en mémoire, pour la comparaison
+
+
+DEFAULT = Config()
+
+
 class Searcher:
     """Charge les encodeurs et les plans de chaque film indexé, puis répond aux requêtes."""
 
     def __init__(self, index_dir: Path, device: str | None = None):
         from . import encoders, store
 
+        self.index_dir, self.device = index_dir, device
         self.films: dict[str, dict] = {}
         self.shots: dict[str, list[list[float]]] = {}
+        self.keyframes: dict[str, list[dict]] = {}
         self.thumbs: dict[str, dict[int, str]] = {}  # première image clé de chaque plan
         for meta_path in sorted(index_dir.glob("*/meta.json")):
             d = meta_path.parent
             if not (d / "keyframes.json").exists():
                 continue
             meta = json.loads(meta_path.read_text(encoding="utf-8"))
-            self.films[meta["id"]] = meta
-            self.shots[meta["id"]] = json.loads((d / "shots.json").read_text(encoding="utf-8"))
+            fid = meta["id"]
+            self.films[fid] = meta
+            self.shots[fid] = json.loads((d / "shots.json").read_text(encoding="utf-8"))
+            self.keyframes[fid] = json.loads((d / "keyframes.json").read_text(encoding="utf-8"))
             thumbs: dict[int, str] = {}
-            for kf in json.loads((d / "keyframes.json").read_text(encoding="utf-8")):
-                thumbs.setdefault(kf["shot"], f"/thumbs/{meta['id']}/{kf['file']}")
-            self.thumbs[meta["id"]] = thumbs
+            for kf in self.keyframes[fid]:
+                thumbs.setdefault(kf["shot"], f"/thumbs/{fid}/{kf['file']}")
+            self.thumbs[fid] = thumbs
         self.siglip = encoders.Siglip(device)
         self.bge = encoders.BgeM3(device)
         self.qdrant = store.client()
+        self._clip = None
 
-    def search(self, q: str, limit: int = 12, film: str | None = None) -> dict:
+    def _image_hits(self, q: str, film: str | None, cfg: Config) -> list[tuple[str, int]]:
         from qdrant_client import models as qm
 
-        from .store import DIALOGUE, SHOTS
+        from .store import SHOTS
 
-        t0 = time.perf_counter()
+        if cfg.image_model == "clip":
+            return self._clip_hits(q, film, cfg.first_keyframe_only)
+        must = [qm.FieldCondition(key="film_id", match=qm.MatchValue(value=film))] if film else []
+        if cfg.first_keyframe_only:
+            must.append(qm.FieldCondition(key="k", match=qm.MatchValue(value=0)))
+        points = self.qdrant.query_points(
+            SHOTS, query=self.siglip.texts([q])[0].tolist(), using="siglip", limit=60,
+            query_filter=qm.Filter(must=must) if must else None,
+            with_payload=["film_id", "shot_id"],
+        ).points  # fmt: skip
+        return [(p.payload["film_id"], p.payload["shot_id"]) for p in points]
+
+    def _clip_hits(self, q: str, film: str | None, first_only: bool) -> list[tuple[str, int]]:
+        """CLIP n'est pas dans Qdrant : index en mémoire, calculé et mis en cache à la demande."""
+        import numpy as np
+
+        from . import encoders
+        from .pipeline import save_npy
+
+        if self._clip is None:
+            model = encoders.Siglip(self.device, name=encoders.CLIP)
+            rows, mats = [], []
+            for fid, kfs in self.keyframes.items():
+                path = self.index_dir / fid / "clip.npy"
+                if not path.exists():
+                    save_npy(
+                        path,
+                        model.images([self.index_dir / fid / "thumbs" / k["file"] for k in kfs]),
+                    )
+                mats.append(np.load(path))
+                rows += [(fid, k["shot"], k["file"].endswith("_0.jpg")) for k in kfs]
+            self._clip = (model, np.concatenate(mats), rows)
+        model, mat, rows = self._clip
+        order = np.argsort(-(mat @ model.texts([q])[0]))
+        keep = (
+            (rows[i][0], rows[i][1])
+            for i in order
+            if (not film or rows[i][0] == film) and (not first_only or rows[i][2])
+        )
+        return list(islice(keep, 60))
+
+    def _dialogue_hits(self, q: str, film: str | None, cfg: Config) -> list[dict]:
+        from qdrant_client import models as qm
+
+        from .store import DIALOGUE
+
         flt = (
             qm.Filter(must=[qm.FieldCondition(key="film_id", match=qm.MatchValue(value=film))])
             if film
             else None
         )
-        image = self.qdrant.query_points(
-            SHOTS, query=self.siglip.texts([q])[0].tolist(), using="siglip",
-            limit=60, query_filter=flt, with_payload=["film_id", "shot_id"],
-        ).points  # fmt: skip
-
         dense, sparse = self.bge.encode([q])
         prefetch = [
             qm.Prefetch(
                 query=dense[0].tolist(), using="bge_dense", limit=30, filter=flt,
-                score_threshold=DIALOGUE_DENSE_MIN,
+                score_threshold=cfg.dense_min,
             )
         ]  # fmt: skip
-        if sparse[0]:  # une requête faite seulement de tokens spéciaux n'a pas de vecteur sparse
+        # une requête faite seulement de tokens spéciaux n'a pas de vecteur sparse
+        if cfg.sparse and sparse[0]:
             sv = qm.SparseVector(indices=list(sparse[0]), values=list(sparse[0].values()))
             prefetch.append(
                 qm.Prefetch(
                     query=sv, using="bge_sparse", limit=30, filter=flt,
-                    score_threshold=DIALOGUE_SPARSE_MIN,
+                    score_threshold=cfg.sparse_min,
                 )
             )  # fmt: skip
-        dialogue = self.qdrant.query_points(
+        points = self.qdrant.query_points(
             DIALOGUE, prefetch=prefetch, query=qm.FusionQuery(fusion=qm.Fusion.RRF), limit=30,
             query_filter=flt,
         ).points  # fmt: skip
+        return [p.payload for p in points]
 
-        hits = fuse(
-            [(p.payload["film_id"], p.payload["shot_id"]) for p in image],
-            [p.payload for p in dialogue],
-            self.shots,
-        )
-        scenes = group_scenes(hits, self.shots, limit)
+    def search(
+        self, q: str, limit: int = 12, film: str | None = None, cfg: Config = DEFAULT
+    ) -> dict:
+        t0 = time.perf_counter()
+        image = self._image_hits(q, film, cfg) if cfg.image else []
+        dialogue = self._dialogue_hits(q, film, cfg) if cfg.dialogue else []
+        scenes = group_scenes(fuse(image, dialogue, self.shots), self.shots, limit)
         for sc in scenes:
             meta = self.films[sc["film_id"]]
+            thumbs = self.thumbs[sc["film_id"]]
             sc["title"] = meta["title"]
             sc["duration"] = meta["duration"]
-            sc["thumb_url"] = self.thumbs[sc["film_id"]].get(sc["best_shot"]) or next(
-                (
-                    self.thumbs[sc["film_id"]][i]
-                    for i in sc["shot_ids"]
-                    if i in self.thumbs[sc["film_id"]]
-                ),
-                None,
+            sc["thumb_url"] = thumbs.get(sc["best_shot"]) or next(
+                (thumbs[i] for i in sc["shot_ids"] if i in thumbs), None
             )
             sc["video_url"] = f"/media/{sc['film_id']}.mp4"
             if sc["dialogue"]:

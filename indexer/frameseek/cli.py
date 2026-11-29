@@ -19,7 +19,27 @@ def main(argv: list[str] | None = None) -> int:
     p_index.add_argument("keys", nargs="*", help="clés du corpus, par ex. sintel")
     p_export = sub.add_parser("export", help="snapshots Qdrant + miniatures pour le VPS")
     p_export.add_argument("--out", type=Path, default=DATA / "export")
+    p_eval = sub.add_parser(
+        "eval", help="mesurer les variantes de recherche sur eval/queries.jsonl"
+    )
+    p_eval.add_argument("--config", nargs="*", help="variantes à lancer (toutes par défaut)")
+    p_eval.add_argument("--queries", type=Path, default=Path("eval/queries.jsonl"))
+    p_eval.add_argument("--out", type=Path, default=Path("eval/results"))
     args = parser.parse_args(argv)
+
+    if args.cmd == "eval":
+        from .evaluate import CONFIGS, evaluate
+
+        names = args.config or list(CONFIGS)
+        unknown = set(names) - set(CONFIGS)
+        if unknown:
+            print(f"variantes inconnues : {', '.join(sorted(unknown))}", file=sys.stderr)
+            print(f"disponibles : {', '.join(CONFIGS)}", file=sys.stderr)
+            return 2
+        from .search import Searcher
+
+        evaluate(Searcher(DATA / "index"), args.queries, args.out, names)
+        return 0
 
     if args.cmd == "export":
         from .store import export

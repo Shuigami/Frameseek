@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 
 SIGLIP = "google/siglip2-base-patch16-384"
+CLIP = "openai/clip-vit-base-patch32"  # référence pour la comparaison en phase 4
 BGE = "BAAI/bge-m3"
 WHISPER = "large-v3"
 
@@ -39,15 +40,19 @@ def _normalize(x: np.ndarray) -> np.ndarray:
 
 
 class Siglip:
-    def __init__(self, dev: str | None = None):
+    """Encodeur image-texte : SigLIP 2 par défaut, ou CLIP avec name=CLIP."""
+
+    def __init__(self, dev: str | None = None, name: str = SIGLIP):
         import torch
         from transformers import AutoModel, AutoProcessor
 
         self.torch = torch
         self.dev = dev or device()
         self.dtype = torch.float16 if self.dev == "cuda" else torch.float32
-        self.model = AutoModel.from_pretrained(SIGLIP, dtype=self.dtype).to(self.dev).eval()
-        self.proc = AutoProcessor.from_pretrained(SIGLIP)
+        self.model = AutoModel.from_pretrained(name, dtype=self.dtype).to(self.dev).eval()
+        self.proc = AutoProcessor.from_pretrained(name)
+        # SigLIP a été entraîné sur du texte en minuscules complété à 64 tokens ; CLIP non
+        self.siglip = "siglip" in name
 
     def images(self, paths: list[Path], batch: int = 32) -> np.ndarray:
         from PIL import Image
@@ -58,13 +63,15 @@ class Siglip:
                 imgs = [Image.open(p).convert("RGB") for p in paths[b : b + batch]]
                 x = self.proc(images=imgs, return_tensors="pt").to(self.dev, self.dtype)
                 chunks.append(_pooled(self.model.get_image_features(**x)))
-        return _normalize(np.concatenate(chunks)) if chunks else np.zeros((0, 768), np.float32)
+        if not chunks:  # film sans image clé exploitable : garder la bonne dimension
+            return np.zeros((0, self.texts(["x"]).shape[1]), np.float32)
+        return _normalize(np.concatenate(chunks))
 
     def texts(self, texts: list[str]) -> np.ndarray:
         x = self.proc(
-            text=[t.lower() for t in texts],
-            padding="max_length",
-            max_length=64,
+            text=[t.lower() for t in texts] if self.siglip else texts,
+            padding="max_length" if self.siglip else True,
+            max_length=64 if self.siglip else 77,
             truncation=True,
             return_tensors="pt",
         ).to(self.dev)

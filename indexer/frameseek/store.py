@@ -85,6 +85,9 @@ def upsert_film(
                 "t_end": shots[kf["shot"]][1],
                 "t_frame": kf["t"],
                 "thumb_url": f"/thumbs/{fid}/{kf['file']}",
+                "k": int(
+                    kf["file"].rsplit("_", 1)[1].split(".")[0]
+                ),  # rang de l'image dans le plan
             },
         )
         for i, kf in enumerate(keyframes)

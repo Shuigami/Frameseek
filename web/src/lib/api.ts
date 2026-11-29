@@ -23,6 +23,31 @@ export type Film = {
 	duration: number;
 };
 
+export type Metrics = {
+	'recall@1': number;
+	'recall@5': number;
+	'recall@10': number;
+	mrr: number;
+	n: number;
+	latency_p50_ms?: number;
+	latency_p95_ms?: number;
+};
+
+export type Benchmarks = {
+	date: string;
+	queries: number;
+	hardware: string;
+	configs: Record<
+		string,
+		{
+			label: string;
+			metrics: Metrics;
+			by_type: Record<string, Metrics>;
+			by_lang: Record<string, Metrics>;
+		}
+	>;
+};
+
 async function get<T>(url: string, signal?: AbortSignal): Promise<T> {
 	const r = await fetch(url, { signal });
 	if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -36,6 +61,8 @@ export const search = (q: string, film: string, signal?: AbortSignal) =>
 	);
 
 export const films = () => get<Film[]>('/api/films');
+
+export const benchmarks = () => get<Benchmarks>('/api/metrics');
 
 /** 75.4 → « 01:15 » ; au-delà d'une heure, « 1:01:15 ». */
 export function tc(sec: number): string {

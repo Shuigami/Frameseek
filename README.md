@@ -58,6 +58,47 @@ sparse) dans les répliques. Chaque réplique est rattachée aux plans qu'elle c
 classements sont fusionnés par RRF au niveau du plan, puis les plans voisins d'un même film
 sont regroupés en scènes.
 
+## Évaluation
+
+```sh
+uv run frameseek eval                    # toutes les variantes
+uv run frameseek eval --config hybrid    # une seule
+```
+
+106 requêtes annotées ([`eval/queries.jsonl`](eval/queries.jsonl)) : 47 visuelles, 37 de dialogue,
+22 mixtes, dont 32 en français. Une requête est réussie au rang *k* si une des *k* premières
+scènes est dans le bon film et chevauche le moment attendu. Résultats détaillés dans
+[`eval/results/`](eval/results/), et sur la page Benchmarks du site.
+
+| Variante | Recall@1 | Recall@5 | Recall@10 | MRR | Latence p50 |
+|---|---|---|---|---|---|
+| Image seule (SigLIP 2) | 39 % | 58 % | 64 % | 0,468 | 24 ms |
+| Image seule (CLIP ViT-B/32) | 19 % | 34 % | 43 % | 0,264 | — |
+| Image seule, 1 image clé par plan | 39 % | 57 % | 62 % | 0,467 | 23 ms |
+| Dialogue seul (dense) | 35 % | 37 % | 37 % | 0,357 | 30 ms |
+| Dialogue seul (dense + sparse) | 42 % | 44 % | 44 % | 0,429 | 30 ms |
+| **Hybride RRF (par défaut)** | **68 %** | **92 %** | **94 %** | **0,787** | **44 ms** |
+| Hybride sans seuil sur les dialogues | 26 % | 88 % | 97 % | 0,487 | 46 ms |
+
+Latence mesurée sur une RTX 4060 (encodage de la requête compris) ; la mesure sur le VPS
+sans GPU viendra avec le déploiement.
+
+Ce que ça montre :
+- **La fusion est l'essentiel du gain** : l'image trouve les requêtes visuelles (98 % au top 5),
+  les dialogues trouvent les répliques (89 %), l'hybride couvre les deux (92 % au total).
+- **SigLIP 2 plutôt que CLIP** : 58 % contre 34 % au top 5, et 59 % contre 19 % en français,
+  CLIP n'ayant appris que l'anglais.
+- **Le sparse de BGE-M3 aide les requêtes mixtes** (32 % → 59 %) : les mots exacts et les noms
+  propres comptent.
+- **Le seuil sur les dialogues est indispensable** : sans lui, des répliques hors sujet passent
+  devant le bon plan et le recall@1 tombe de 68 % à 26 %.
+- **Trois images clés par plan n'apportent presque rien** sur un corpus fait surtout de plans
+  courts (58 % contre 57 %).
+
+Limites : les requêtes ont été écrites à partir de planches-contact et des transcriptions, ce
+qui favorise un peu l'image ; les seuils ont été choisis sur ce même jeu ; 106 requêtes, c'est
+un écart de ±5 points environ sur un recall.
+
 ## Médias
 
 La démo n'utilise que des films sous licence libre.

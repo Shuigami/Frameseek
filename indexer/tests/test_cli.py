@@ -14,6 +14,10 @@ def test_unknown_key_is_rejected():
     assert main(["--corpus", str(CORPUS), "index", "nope"]) == 2
 
 
+def test_unknown_eval_config_is_rejected():
+    assert main(["eval", "--config", "nope"]) == 2
+
+
 def test_missing_file_is_rejected(tmp_path):
     corpus = tmp_path / "c.toml"
     corpus.write_text('[films.x]\nfile = "absent.mkv"\ntitle = "X"\n', encoding="utf-8")

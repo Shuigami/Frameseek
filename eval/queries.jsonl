@@ -1,0 +1,106 @@
+{"id": "v01", "text": "a steam train coming down the tracks in the snow", "type": "visual", "lang": "en", "targets": [{"film": "caminandes_3", "t_start": 36.79, "t_end": 41.79}]}
+{"id": "v02", "text": "un lama coincé dans un wagonnet au fond d'une mine", "type": "visual", "lang": "fr", "targets": [{"film": "caminandes_3", "t_start": 56.58, "t_end": 78.92}]}
+{"id": "v03", "text": "penguins carrying red flowers", "type": "visual", "lang": "en", "targets": [{"film": "caminandes_3", "t_start": 118.79, "t_end": 150.04}]}
+{"id": "v04", "text": "une boule de poils qui dévale une pente enneigée", "type": "visual", "lang": "fr", "targets": [{"film": "caminandes_3", "t_start": 93.04, "t_end": 103.75}]}
+{"id": "v05", "text": "a cat wearing goggles at a control panel", "type": "visual", "lang": "en", "targets": [{"film": "wing_it", "t_start": 9.96, "t_end": 29.29}]}
+{"id": "v06", "text": "a hand-drawn plan of a rocket with a checklist", "type": "visual", "lang": "en", "targets": [{"film": "wing_it", "t_start": 17.12, "t_end": 38.75}]}
+{"id": "v07", "text": "une fusée qui vole au-dessus des champs avec un oiseau", "type": "visual", "lang": "fr", "targets": [{"film": "wing_it", "t_start": 112.12, "t_end": 119.12}]}
+{"id": "v08", "text": "a rocket crashed into a farm barn", "type": "visual", "lang": "en", "targets": [{"film": "wing_it", "t_start": 163.46, "t_end": 185.29}]}
+{"id": "v09", "text": "screen recordings of 3D software during the end credits", "type": "visual", "lang": "en", "targets": [{"film": "wing_it", "t_start": 190.29, "t_end": 237.92}]}
+{"id": "v10", "text": "a flying squirrel gliding in the blue sky", "type": "visual", "lang": "en", "targets": [{"film": "big_buck_bunny", "t_start": 421.88, "t_end": 433.71}, {"film": "big_buck_bunny", "t_start": 480.17, "t_end": 486.29}]}
+{"id": "v11", "text": "un écureuil qui tient un papillon rose", "type": "visual", "lang": "fr", "targets": [{"film": "big_buck_bunny", "t_start": 189.33, "t_end": 195.71}]}
+{"id": "v12", "text": "the big rabbit carving a bow out of a branch", "type": "visual", "lang": "en", "targets": [{"film": "big_buck_bunny", "t_start": 284.71, "t_end": 319.21}]}
+{"id": "v13", "text": "sharpened wooden stakes planted in the ground", "type": "visual", "lang": "en", "targets": [{"film": "big_buck_bunny", "t_start": 440.58, "t_end": 458.29}]}
+{"id": "v14", "text": "trois rongeurs moqueurs sur un tronc d'arbre", "type": "visual", "lang": "fr", "targets": [{"film": "big_buck_bunny", "t_start": 162.29, "t_end": 168.0}, {"film": "big_buck_bunny", "t_start": 177.75, "t_end": 189.33}]}
+{"id": "v15", "text": "an old man in a beanie surrounded by candles", "type": "visual", "lang": "en", "targets": [{"film": "charge", "t_start": 16.12, "t_end": 23.58}]}
+{"id": "v16", "text": "a white robot with a red eye in a dark corridor", "type": "visual", "lang": "en", "targets": [{"film": "charge", "t_start": 58.83, "t_end": 64.83}]}
+{"id": "v17", "text": "des étincelles qui jaillissent devant le visage d'un vieil homme", "type": "visual", "lang": "fr", "targets": [{"film": "charge", "t_start": 121.21, "t_end": 135.75}]}
+{"id": "v18", "text": "a figure wearing a gas mask", "type": "visual", "lang": "en", "targets": [{"film": "charge", "t_start": 150.67, "t_end": 175.33}]}
+{"id": "v19", "text": "a glowing pink hexagonal battery", "type": "visual", "lang": "en", "targets": [{"film": "charge", "t_start": 34.25, "t_end": 36.54}]}
+{"id": "v20", "text": "a small scruffy dog holding a stick on frosty grass", "type": "visual", "lang": "en", "targets": [{"film": "spring", "t_start": 42.92, "t_end": 52.33}]}
+{"id": "v21", "text": "une fille tient une flamme orange dans ses mains", "type": "visual", "lang": "fr", "targets": [{"film": "spring", "t_start": 222.92, "t_end": 236.12}, {"film": "spring", "t_start": 309.21, "t_end": 318.29}]}
+{"id": "v22", "text": "a huge skeleton glowing in blue light", "type": "visual", "lang": "en", "targets": [{"film": "spring", "t_start": 200.62, "t_end": 220.38}]}
+{"id": "v23", "text": "aerial view of snowy mountains and a lake", "type": "visual", "lang": "en", "targets": [{"film": "spring", "t_start": 16.92, "t_end": 42.92}]}
+{"id": "v24", "text": "pink foxglove flowers in the sun", "type": "visual", "lang": "en", "targets": [{"film": "spring", "t_start": 371.79, "t_end": 381.79}]}
+{"id": "v25", "text": "des stalactites de glace", "type": "visual", "lang": "fr", "targets": [{"film": "spring", "t_start": 7.0, "t_end": 16.92}, {"film": "spring", "t_start": 364.29, "t_end": 375.79}]}
+{"id": "v26", "text": "a black sheep on a cliff by the sea at sunset", "type": "visual", "lang": "en", "targets": [{"film": "cosmos_laundromat", "t_start": 320.25, "t_end": 357.75}]}
+{"id": "v27", "text": "une montre à gousset dans une main", "type": "visual", "lang": "fr", "targets": [{"film": "cosmos_laundromat", "t_start": 409.29, "t_end": 416.79}]}
+{"id": "v28", "text": "a man standing in front of a herd of sheep at night", "type": "visual", "lang": "en", "targets": [{"film": "cosmos_laundromat", "t_start": 473.29, "t_end": 494.62}]}
+{"id": "v29", "text": "a galaxy swirling inside an eye", "type": "visual", "lang": "en", "targets": [{"film": "cosmos_laundromat", "t_start": 442.58, "t_end": 462.21}]}
+{"id": "v30", "text": "a small wounded dragon on a rooftop", "type": "visual", "lang": "en", "targets": [{"film": "sintel", "t_start": 184.38, "t_end": 197.62}]}
+{"id": "v31", "text": "un dragon qui vole dans un ciel orangé", "type": "visual", "lang": "fr", "targets": [{"film": "sintel", "t_start": 306.29, "t_end": 330.38}]}
+{"id": "v32", "text": "two people fighting in the snow", "type": "visual", "lang": "en", "targets": [{"film": "sintel", "t_start": 42.42, "t_end": 59.38}, {"film": "sintel", "t_start": 382.92, "t_end": 442.38}]}
+{"id": "v33", "text": "a giant dragon's eye in a dark cave", "type": "visual", "lang": "en", "targets": [{"film": "sintel", "t_start": 609.17, "t_end": 613.79}]}
+{"id": "v34", "text": "une fleur blanche en gros plan et une fille qui s'éloigne au loin", "type": "visual", "lang": "fr", "targets": [{"film": "sintel", "t_start": 710.04, "t_end": 744.08}]}
+{"id": "v35", "text": "big white sneakers stepping among red mushrooms", "type": "visual", "lang": "en", "targets": [{"film": "sprite_fright", "t_start": 103.62, "t_end": 113.62}]}
+{"id": "v36", "text": "quelqu'un pris dans une toile d'araignée pleine de champignons", "type": "visual", "lang": "fr", "targets": [{"film": "sprite_fright", "t_start": 362.33, "t_end": 371.62}]}
+{"id": "v37", "text": "a hand drawing in a notebook", "type": "visual", "lang": "en", "targets": [{"film": "sprite_fright", "t_start": 240.83, "t_end": 249.88}]}
+{"id": "v38", "text": "little green creatures wearing red mushroom hats", "type": "visual", "lang": "en", "targets": [{"film": "sprite_fright", "t_start": 167.58, "t_end": 189.88}, {"film": "sprite_fright", "t_start": 357.71, "t_end": 362.33}, {"film": "sprite_fright", "t_start": 441.54, "t_end": 447.04}, {"film": "sprite_fright", "t_start": 529.96, "t_end": 561.38}]}
+{"id": "v39", "text": "a red carpet in an empty dark room", "type": "visual", "lang": "en", "targets": [{"film": "elephants_dream", "t_start": 143.0, "t_end": 158.79}]}
+{"id": "v40", "text": "un homme maigre devant une boule de feu", "type": "visual", "lang": "fr", "targets": [{"film": "elephants_dream", "t_start": 277.08, "t_end": 287.12}]}
+{"id": "v41", "text": "a tangle of orange cables and wires", "type": "visual", "lang": "en", "targets": [{"film": "elephants_dream", "t_start": 477.0, "t_end": 508.12}]}
+{"id": "v42", "text": "two pale faces close together in green light", "type": "visual", "lang": "en", "targets": [{"film": "elephants_dream", "t_start": 364.75, "t_end": 379.92}]}
+{"id": "v43", "text": "a man with a mechanical eye implant", "type": "visual", "lang": "en", "targets": [{"film": "tears_of_steel", "t_start": 338.92, "t_end": 348.42}, {"film": "tears_of_steel", "t_start": 399.0, "t_end": 409.08}, {"film": "tears_of_steel", "t_start": 552.83, "t_end": 588.0}]}
+{"id": "v44", "text": "un journal froissé", "type": "visual", "lang": "fr", "targets": [{"film": "tears_of_steel", "t_start": 74.08, "t_end": 84.83}]}
+{"id": "v45", "text": "an error message on an old screen", "type": "visual", "lang": "en", "targets": [{"film": "tears_of_steel", "t_start": 377.21, "t_end": 383.12}]}
+{"id": "v46", "text": "a soldier with a gun climbing a ship's mast", "type": "visual", "lang": "en", "targets": [{"film": "tears_of_steel", "t_start": 478.96, "t_end": 500.75}]}
+{"id": "v47", "text": "a man raising his arms inside a holographic dome", "type": "visual", "lang": "en", "targets": [{"film": "tears_of_steel", "t_start": 212.46, "t_end": 225.08}]}
+{"id": "d01", "text": "someone keeps saying excuse me to get attention", "type": "dialogue", "lang": "en", "targets": [{"film": "cosmos_laundromat", "t_start": 140.0, "t_end": 145.0}]}
+{"id": "d02", "text": "you are so much more than just a sheep", "type": "dialogue", "lang": "en", "targets": [{"film": "cosmos_laundromat", "t_start": 180.0, "t_end": 184.0}]}
+{"id": "d03", "text": "le mouton dit qu'il s'occupe juste de ses affaires", "type": "dialogue", "lang": "fr", "targets": [{"film": "cosmos_laundromat", "t_start": 219.0, "t_end": 229.0}]}
+{"id": "d04", "text": "give me one minute of your precious time", "type": "dialogue", "lang": "en", "targets": [{"film": "cosmos_laundromat", "t_start": 234.0, "t_end": 246.0}]}
+{"id": "d05", "text": "a salesman praising the spin speed of a machine", "type": "dialogue", "lang": "en", "targets": [{"film": "cosmos_laundromat", "t_start": 283.0, "t_end": 292.0}]}
+{"id": "d06", "text": "il a mis des siècles à nouer la corde avec ses sabots", "type": "dialogue", "lang": "fr", "targets": [{"film": "cosmos_laundromat", "t_start": 300.0, "t_end": 307.0}]}
+{"id": "d07", "text": "how do I make this thing work", "type": "dialogue", "lang": "en", "targets": [{"film": "cosmos_laundromat", "t_start": 316.0, "t_end": 321.0}]}
+{"id": "d08", "text": "ne bouge pas, on viendra te chercher", "type": "dialogue", "lang": "fr", "targets": [{"film": "cosmos_laundromat", "t_start": 330.0, "t_end": 337.0}]}
+{"id": "d09", "text": "everything is perfectly safe", "type": "dialogue", "lang": "en", "targets": [{"film": "elephants_dream", "t_start": 21.0, "t_end": 25.0}]}
+{"id": "d10", "text": "you have to learn to listen to the machine", "type": "dialogue", "lang": "en", "targets": [{"film": "elephants_dream", "t_start": 175.0, "t_end": 194.0}]}
+{"id": "d11", "text": "un faux pas et tu finis en bouillie", "type": "dialogue", "lang": "fr", "targets": [{"film": "elephants_dream", "t_start": 271.0, "t_end": 292.0}]}
+{"id": "d12", "text": "what do you see on your right side", "type": "dialogue", "lang": "en", "targets": [{"film": "elephants_dream", "t_start": 360.0, "t_end": 377.0}]}
+{"id": "d13", "text": "it's a trap", "type": "dialogue", "lang": "en", "targets": [{"film": "elephants_dream", "t_start": 472.0, "t_end": 477.0}]}
+{"id": "d14", "text": "les jardins suspendus de Babylone", "type": "dialogue", "lang": "fr", "targets": [{"film": "elephants_dream", "t_start": 477.0, "t_end": 481.0}]}
+{"id": "d15", "text": "the Colossus of Rhodes", "type": "dialogue", "lang": "en", "targets": [{"film": "elephants_dream", "t_start": 489.0, "t_end": 499.0}]}
+{"id": "d16", "text": "why should I trust my life to something that isn't there", "type": "dialogue", "lang": "en", "targets": [{"film": "elephants_dream", "t_start": 444.0, "t_end": 455.0}]}
+{"id": "d17", "text": "you're a fool to travel alone", "type": "dialogue", "lang": "en", "targets": [{"film": "sintel", "t_start": 117.0, "t_end": 123.0}]}
+{"id": "d18", "text": "qu'est-ce qui t'amène au pays des gardiens", "type": "dialogue", "lang": "fr", "targets": [{"film": "sintel", "t_start": 127.0, "t_end": 132.0}]}
+{"id": "d19", "text": "I'm searching for a dragon", "type": "dialogue", "lang": "en", "targets": [{"film": "sintel", "t_start": 131.0, "t_end": 144.0}]}
+{"id": "d20", "text": "you are closer than you know", "type": "dialogue", "lang": "en", "targets": [{"film": "sintel", "t_start": 445.0, "t_end": 462.0}]}
+{"id": "d21", "text": "the Latin name for one more animal", "type": "dialogue", "lang": "en", "targets": [{"film": "sprite_fright", "t_start": 20.0, "t_end": 35.0}]}
+{"id": "d22", "text": "on va appeler notre projet Fungi in a Forest", "type": "dialogue", "lang": "fr", "targets": [{"film": "sprite_fright", "t_start": 48.0, "t_end": 58.0}]}
+{"id": "d23", "text": "time to get the barbecue going", "type": "dialogue", "lang": "en", "targets": [{"film": "sprite_fright", "t_start": 71.0, "t_end": 78.0}]}
+{"id": "d24", "text": "make yourself useful and fix the tent", "type": "dialogue", "lang": "en", "targets": [{"film": "sprite_fright", "t_start": 99.0, "t_end": 104.0}]}
+{"id": "d25", "text": "elle ne survivrait pas cinq minutes seule dans ces bois", "type": "dialogue", "lang": "fr", "targets": [{"film": "sprite_fright", "t_start": 109.0, "t_end": 116.0}]}
+{"id": "d26", "text": "it's a new species", "type": "dialogue", "lang": "en", "targets": [{"film": "sprite_fright", "t_start": 153.0, "t_end": 163.0}]}
+{"id": "d27", "text": "we'd be famous if we caught one", "type": "dialogue", "lang": "en", "targets": [{"film": "sprite_fright", "t_start": 179.0, "t_end": 187.0}]}
+{"id": "d28", "text": "voulez-vous du thé à la menthe", "type": "dialogue", "lang": "fr", "targets": [{"film": "sprite_fright", "t_start": 205.0, "t_end": 208.0}]}
+{"id": "d29", "text": "we are sprites, we take care of the forest", "type": "dialogue", "lang": "en", "targets": [{"film": "sprite_fright", "t_start": 208.0, "t_end": 218.0}]}
+{"id": "d30", "text": "you picked the wrong camping spot", "type": "dialogue", "lang": "en", "targets": [{"film": "sprite_fright", "t_start": 288.0, "t_end": 304.0}]}
+{"id": "d31", "text": "main engine start, countdown", "type": "dialogue", "lang": "en", "targets": [{"film": "tears_of_steel", "t_start": 4.0, "t_end": 9.0}]}
+{"id": "d32", "text": "il fait des cauchemars de pinces robotiques géantes", "type": "dialogue", "lang": "fr", "targets": [{"film": "tears_of_steel", "t_start": 37.0, "t_end": 43.0}]}
+{"id": "d33", "text": "the robot's memory is synced and locked", "type": "dialogue", "lang": "en", "targets": [{"film": "tears_of_steel", "t_start": 49.0, "t_end": 54.0}]}
+{"id": "d34", "text": "remind her what love is", "type": "dialogue", "lang": "en", "targets": [{"film": "tears_of_steel", "t_start": 237.0, "t_end": 248.0}]}
+{"id": "d35", "text": "tu m'as oubliée sur Terre", "type": "dialogue", "lang": "fr", "targets": [{"film": "tears_of_steel", "t_start": 379.0, "t_end": 389.0}]}
+{"id": "d36", "text": "there's no reason to destroy the world", "type": "dialogue", "lang": "en", "targets": [{"film": "tears_of_steel", "t_start": 356.0, "t_end": 363.0}]}
+{"id": "d37", "text": "a song about being a forest ranger", "type": "dialogue", "lang": "en", "targets": [{"film": "sprite_fright", "t_start": 551.0, "t_end": 572.0}]}
+{"id": "m01", "text": "a couple arguing on a bridge about following their passions", "type": "mixed", "lang": "en", "targets": [{"film": "tears_of_steel", "t_start": 23.0, "t_end": 45.0}]}
+{"id": "m02", "text": "l'homme à l'œil mécanique crie qu'il reste deux minutes", "type": "mixed", "lang": "fr", "targets": [{"film": "tears_of_steel", "t_start": 339.0, "t_end": 344.0}]}
+{"id": "m03", "text": "a robotic claw near his face as she says you forgot me on Earth", "type": "mixed", "lang": "en", "targets": [{"film": "tears_of_steel", "t_start": 379.0, "t_end": 392.0}]}
+{"id": "m04", "text": "countdown before a launch over a futuristic city", "type": "mixed", "lang": "en", "targets": [{"film": "tears_of_steel", "t_start": 4.0, "t_end": 20.0}]}
+{"id": "m05", "text": "in a cluttered office they say all systems go", "type": "mixed", "lang": "en", "targets": [{"film": "tears_of_steel", "t_start": 196.0, "t_end": 208.0}]}
+{"id": "m06", "text": "a man in a suit talks to a sheep on a hill", "type": "mixed", "lang": "en", "targets": [{"film": "cosmos_laundromat", "t_start": 149.0, "t_end": 200.0}]}
+{"id": "m07", "text": "a man shows the sheep the best product in store", "type": "mixed", "lang": "en", "targets": [{"film": "cosmos_laundromat", "t_start": 281.0, "t_end": 296.0}]}
+{"id": "m08", "text": "l'homme roux dit au mouton de ne pas bouger et s'en va", "type": "mixed", "lang": "fr", "targets": [{"film": "cosmos_laundromat", "t_start": 330.0, "t_end": 345.0}]}
+{"id": "m09", "text": "the sheep shouts hey wait as the man leaves", "type": "mixed", "lang": "en", "targets": [{"film": "cosmos_laundromat", "t_start": 340.0, "t_end": 352.0}]}
+{"id": "m10", "text": "an old man leads a young man through a maze of cables saying follow me", "type": "mixed", "lang": "en", "targets": [{"film": "elephants_dream", "t_start": 76.0, "t_end": 96.0}]}
+{"id": "m11", "text": "dans une pièce rouge, le vieil homme lui dit d'écouter la machine", "type": "mixed", "lang": "fr", "targets": [{"film": "elephants_dream", "t_start": 150.0, "t_end": 200.0}]}
+{"id": "m12", "text": "the young man wants to go somewhere but the old man says it isn't safe", "type": "mixed", "lang": "en", "targets": [{"film": "elephants_dream", "t_start": 402.0, "t_end": 418.0}]}
+{"id": "m13", "text": "le jeune homme crie au vieil homme chauve de rester loin de lui", "type": "mixed", "lang": "fr", "targets": [{"film": "elephants_dream", "t_start": 463.0, "t_end": 469.0}]}
+{"id": "m14", "text": "a wounded girl in a hut tells an old man she is searching for someone", "type": "mixed", "lang": "en", "targets": [{"film": "sintel", "t_start": 117.0, "t_end": 145.0}]}
+{"id": "m15", "text": "une fille dit à un petit dragon blessé de rester tranquille", "type": "mixed", "lang": "fr", "targets": [{"film": "sintel", "t_start": 205.0, "t_end": 215.0}]}
+{"id": "m16", "text": "a hooded figure in the snow says these are dragon lands", "type": "mixed", "lang": "en", "targets": [{"film": "sintel", "t_start": 445.0, "t_end": 462.0}]}
+{"id": "m17", "text": "teenagers in the forest mocking a girl as a tree hugger", "type": "mixed", "lang": "en", "targets": [{"film": "sprite_fright", "t_start": 27.0, "t_end": 35.0}]}
+{"id": "m18", "text": "une ado découvre de petits champignons vivants, une nouvelle espèce", "type": "mixed", "lang": "fr", "targets": [{"film": "sprite_fright", "t_start": 153.0, "t_end": 163.0}]}
+{"id": "m19", "text": "an old mushroom with a white beard says a friend of the forest is a friend of the sprites", "type": "mixed", "lang": "en", "targets": [{"film": "sprite_fright", "t_start": 224.0, "t_end": 236.0}]}
+{"id": "m20", "text": "les lutins chantent en parlant de brûler les corps", "type": "mixed", "lang": "fr", "targets": [{"film": "sprite_fright", "t_start": 530.0, "t_end": 546.0}]}
+{"id": "m21", "text": "a camper raps about polluting the river", "type": "mixed", "lang": "en", "targets": [{"film": "sprite_fright", "t_start": 551.0, "t_end": 572.0}]}
+{"id": "m22", "text": "a boy screams they're going to kill us", "type": "mixed", "lang": "en", "targets": [{"film": "sprite_fright", "t_start": 287.0, "t_end": 293.0}]}

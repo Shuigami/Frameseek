@@ -15,6 +15,7 @@ from frameseek.pipeline import DATA
 
 INDEX = DATA / "index"
 WEB = Path(__file__).parents[1] / "web" / "build"
+METRICS = Path(__file__).parents[1] / "eval" / "results" / "summary.json"
 FILM_ID = re.compile(r"^[0-9a-f]{16}$")
 THUMB = re.compile(r"^\d{4}_\d\.jpg$")
 
@@ -53,6 +54,13 @@ def search(
 def films():
     keys = ("id", "title", "year", "license", "source", "duration")
     return [{k: m[k] for k in keys} for m in app.state.searcher.films.values()]
+
+
+@app.get("/api/metrics")
+def metrics():
+    if not METRICS.is_file():
+        raise HTTPException(404, "aucune évaluation : lancer `frameseek eval`")
+    return FileResponse(METRICS, media_type="application/json")
 
 
 @app.get("/thumbs/{fid}/{name}")
